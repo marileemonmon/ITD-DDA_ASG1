@@ -1428,6 +1428,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a62ade5f8c14a9f41a5bfcc405510ab6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  trackedImageManager: {fileID: 331264289}
+  placeablePrefabs:
+  - {fileID: 8183963219517114292, guid: bfcc4773af217f54c82d06473cd86a73, type: 3}
 --- !u!114 &331264289
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1443,7 +1446,7 @@ MonoBehaviour:
   <trackablesChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  m_SerializedLibrary: {fileID: 0}
+  m_SerializedLibrary: {fileID: 11400000, guid: ab6f109fe972ca245a2b582b244e4460, type: 2}
   m_MaxNumberOfMovingImages: 0
   m_TrackedImagePrefab: {fileID: 0}
 --- !u!1 &332374253
@@ -2342,7 +2345,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &627600722
 MonoBehaviour:
   m_ObjectHideFlags: 0

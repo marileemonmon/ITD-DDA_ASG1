@@ -21,9 +21,9 @@ MonoBehaviour:
       m_GuidLow: 5460060863333106853
       m_GuidHigh: 11749562624161969542
     m_SerializedTextureGuid:
-      m_GuidLow: 0
-      m_GuidHigh: 0
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
-    m_Name: 
+      m_GuidLow: 13899351292321140487
+      m_GuidHigh: 18138581808300567769
+    m_Size: {x: 0.16, y: 0.16}
+    m_SpecifySize: 1
+    m_Name: TestPlant
     m_Texture: {fileID: 0}

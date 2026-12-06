@@ -21,9 +21,69 @@ MonoBehaviour:
       m_GuidLow: 5460060863333106853
       m_GuidHigh: 11749562624161969542
     m_SerializedTextureGuid:
-      m_GuidLow: 13899351292321140487
-      m_GuidHigh: 18138581808300567769
-    m_Size: {x: 0.16, y: 0.16}
+      m_GuidLow: 17141870862217691897
+      m_GuidHigh: 13042073370592895113
+    m_Size: {x: 0.16, y: 0.1999287}
     m_SpecifySize: 1
-    m_Name: TestPlant
+    m_Name: Echeveria
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5586350940405192047
+      m_GuidHigh: 7350367890585451705
+    m_SerializedTextureGuid:
+      m_GuidLow: 167926713879613659
+      m_GuidHigh: 13102249314089727579
+    m_Size: {x: 0.16, y: 0.1999287}
+    m_SpecifySize: 1
+    m_Name: AloeVera
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5698705901834090386
+      m_GuidHigh: 17843494207201332359
+    m_SerializedTextureGuid:
+      m_GuidLow: 4608542894053635869
+      m_GuidHigh: 3134474095430602089
+    m_Size: {x: 0.16, y: 0.1991111}
+    m_SpecifySize: 1
+    m_Name: Ficus
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 4699640384342500666
+      m_GuidHigh: 17277937506312682149
+    m_SerializedTextureGuid:
+      m_GuidLow: 1825258178755843516
+      m_GuidHigh: 1736519422093150840
+    m_Size: {x: 0.16, y: 0.21333332}
+    m_SpecifySize: 1
+    m_Name: 'Purple_Angelonia '
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 4951180294570609066
+      m_GuidHigh: 2137440099046670233
+    m_SerializedTextureGuid:
+      m_GuidLow: 12417554062361396090
+      m_GuidHigh: 17804357391434834169
+    m_Size: {x: 0.16, y: 0.1856293}
+    m_SpecifySize: 1
+    m_Name: Stringy_Stonecrop
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5004172294477988774
+      m_GuidHigh: 1087811115101467554
+    m_SerializedTextureGuid:
+      m_GuidLow: 5873917560875759190
+      m_GuidHigh: 3203531858594100875
+    m_Size: {x: 0.16, y: 0.19431324}
+    m_SpecifySize: 1
+    m_Name: White_Daisy
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5160797878639795186
+      m_GuidHigh: 17267766951594149021
+    m_SerializedTextureGuid:
+      m_GuidLow: 4153585848435180236
+      m_GuidHigh: 14554390870101685288
+    m_Size: {x: 0.16, y: 0.1999287}
+    m_SpecifySize: 1
+    m_Name: Daisy
     m_Texture: {fileID: 0}

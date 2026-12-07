@@ -1,0 +1,32 @@
+{
+  "project_info": {
+    "project_number": "62317708539",
+    "firebase_url": "https://itdddaproject-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "itdddaproject",
+    "storage_bucket": "itdddaproject.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62317708539:ios:cd6ba3d6340fc18fcfdc5e",
+        "android_client_info": {
+          "package_name": "com.doraemon.LittleRoots"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJXA4K14J7-cs_IgjRl4tBsUwxSN95jzE"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 0
+        },
+        "appinvite_service": {
+          "status": 1
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

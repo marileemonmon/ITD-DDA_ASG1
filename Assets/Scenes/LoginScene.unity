@@ -236,7 +236,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -101, y: 58}
+  m_AnchoredPosition: {x: -113, y: 165.9}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &106965124
@@ -325,7 +325,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -219.99374, w: -8.99968}
+  m_margin: {x: 105.71834, y: 0, z: -123.864136, w: -8.99968}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -422,8 +422,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: MyAuthScript2, Assembly-CSharp
+      - m_Target: {fileID: 1120952723}
+        m_TargetAssemblyTypeName: MyAuthScripts, Assembly-CSharp
         m_MethodName: Signup
         m_Mode: 1
         m_Arguments:
@@ -555,8 +555,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: MyAuthScript2, Assembly-CSharp
+      - m_Target: {fileID: 1120952723}
+        m_TargetAssemblyTypeName: MyAuthScripts, Assembly-CSharp
         m_MethodName: Signout
         m_Mode: 1
         m_Arguments:
@@ -1518,8 +1518,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: MyAuthScript2, Assembly-CSharp
+      - m_Target: {fileID: 1120952723}
+        m_TargetAssemblyTypeName: MyAuthScripts, Assembly-CSharp
         m_MethodName: ForgotPassword
         m_Mode: 1
         m_Arguments:
@@ -1580,6 +1580,7 @@ GameObject:
   - component: {fileID: 1120952721}
   - component: {fileID: 1120952720}
   - component: {fileID: 1120952719}
+  - component: {fileID: 1120952723}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1670,6 +1671,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1120952723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120952718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f0c5332078c1df44a40f34b591b3225, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MyAuthScripts
+  emailInput: {fileID: 1649161234}
+  passwordInput: {fileID: 1450203435}
+  aliasInput: {fileID: 513717655}
+  errorText: {fileID: 106965124}
 --- !u!1 &1181890221
 GameObject:
   m_ObjectHideFlags: 0
@@ -2660,8 +2677,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: MyAuthScript2, Assembly-CSharp
+      - m_Target: {fileID: 1120952723}
+        m_TargetAssemblyTypeName: MyAuthScripts, Assembly-CSharp
         m_MethodName: Login
         m_Mode: 1
         m_Arguments:

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 621615873971350861}
+  - component: {fileID: -8770379387943776209}
   m_Layer: 0
   m_Name: AloeVera
   m_TagString: Untagged
@@ -34,6 +35,32 @@ Transform:
   - {fileID: 3612992105716675805}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!114 &-8770379387943776209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282527160223021047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: aloe_vera
+  plantName: AloeVera
+  description: Aloe Vera is a succulent with thick, fleshy green leaves that store
+    water. It is drought-tolerant and well known for the gel found inside its leaves.
+  careInstructions: Place in a sunny location with well-drained soil. Allow the soil
+    to dry completely between watering and avoid overwatering.
+  plantImage: {fileID: 406130785727494307, guid: e117d0db987402545b76ec1c558ad4b5, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 40
+  growingDuration: 80
+  waterPerClick: 50
+  waterDrainPerSecond: 0.5
 --- !u!1 &1789749797362777303
 GameObject:
   m_ObjectHideFlags: 0

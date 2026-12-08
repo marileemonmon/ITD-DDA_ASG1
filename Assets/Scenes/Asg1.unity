@@ -3290,6 +3290,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &705279100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 705279102}
+  - component: {fileID: 705279101}
+  m_Layer: 0
+  m_Name: PlantGrowthManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &705279101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705279100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b53e3afea7d63a4dbf09f7338a43ac8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantGrowthManager
+  allPlants:
+  - {fileID: -8770379387943776209, guid: 4bb2d6b4e91b7f646aca3d53c7510fd2, type: 3}
+  - {fileID: 3646926649896506123, guid: e557e34dcb0548a4fa940dea5c04fdd3, type: 3}
+  - {fileID: 1136162102704003131, guid: d0c7ea57dad80b345937dc8e4f5c6219, type: 3}
+  - {fileID: -9192127113825833457, guid: bd02cb2a489ce6149867c60ea4ae8290, type: 3}
+  - {fileID: -2663019196857729581, guid: a3b208e33b4673b47ab15d3f4a7080d4, type: 3}
+  - {fileID: 117578397022728590, guid: fb51c0eb40e1514408d86435ea3120c0, type: 3}
+  selectedPlant: {fileID: 0}
+  plantSpawnPoint: {fileID: 0}
+  plantNameText: {fileID: 0}
+  plantDescriptionText: {fileID: 0}
+  careInstructionsText: {fileID: 0}
+  growthText: {fileID: 0}
+  waterText: {fileID: 0}
+  stageText: {fileID: 0}
+  timerText: {fileID: 0}
+  feedbackText: {fileID: 0}
+  growthSlider: {fileID: 0}
+  waterSlider: {fileID: 0}
+  plantImage: {fileID: 0}
+  waterButton: {fileID: 0}
+  growth: 0
+  water: 0
+  currentStage: 0
+  stageTimer: 0
+--- !u!4 &705279102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 705279100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 118.32941, y: 0.00001, z: 12.39034}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &717440024
 GameObject:
   m_ObjectHideFlags: 0
@@ -11907,3 +11976,4 @@ SceneRoots:
   - {fileID: 2099970469}
   - {fileID: 331264285}
   - {fileID: 276389191}
+  - {fileID: 705279102}

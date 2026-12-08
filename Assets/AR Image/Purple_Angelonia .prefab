@@ -313,6 +313,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2291707011764809305}
+  - component: {fileID: -2663019196857729581}
   m_Layer: 0
   m_Name: 'Purple_Angelonia '
   m_TagString: Untagged
@@ -336,6 +337,33 @@ Transform:
   - {fileID: 3744457102068922980}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: -90}
+--- !u!114 &-2663019196857729581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8378321558719468824}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: purple_angelonia
+  plantName: Purple Angelonia
+  description: Purple Angelonia, also known as Summer Snapdragon, produces beautiful
+    purple flowers along upright stems. It thrives in warm climates and adds a cheerful
+    splash of colour to gardens.
+  careInstructions: Provide plenty of sunlight and water regularly. Use well-drained
+    soil and avoid leaving the roots in standing water.
+  plantImage: {fileID: -6943047721628014037, guid: 981e55bc9ea4195478ca6dc3365b1918, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 20
+  growingDuration: 40
+  waterPerClick: 50
+  waterDrainPerSecond: 1.5
 --- !u!1001 &4512858344690282514
 PrefabInstance:
   m_ObjectHideFlags: 0

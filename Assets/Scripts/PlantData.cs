@@ -3,32 +3,28 @@ using UnityEngine;
 
 public class PlantData : MonoBehaviour
 {
-    [Header("Plant Information")]
+    // Plant information
     public string plantID;
     public string plantName;
-
-    [TextArea(3, 6)]
     public string description;
-
-    [TextArea(3, 6)]
     public string careInstructions;
 
     public Sprite plantImage;
 
-    [Header("Growth Models")]
+    // L3: Prefabs
     public GameObject seedlingPrefab;
     public GameObject growingPrefab;
     public GameObject maturePrefab;
 
-    [Header("Growth Duration (Seconds)")]
+    // Growth timing in seconds
     public float seedlingDuration = 30f;
     public float growingDuration = 60f;
 
-    [Header("Water Settings")]
+    // Water statistics
     public float waterPerClick = 50f;
     public float waterDrainPerSecond = 2f;
 
-    // IPL07: Access the manager using Singleton
+    // IPL07: Singleton
     public void SelectThisPlant()
     {
         if (PlantGrowthManager.instance != null)

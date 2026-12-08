@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8259204539031954125}
   - component: {fileID: 4985851275485916520}
   - component: {fileID: 7121802999211809186}
+  - component: {fileID: 117578397022728590}
   m_Layer: 0
   m_Name: Stringy_Stonecrop
   m_TagString: Untagged
@@ -93,3 +94,30 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &117578397022728590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8779000463249602679}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: Stringy Stonecrop
+  plantName: stringy_stonecrop
+  description: Stringy Stonecrop is a fast-growing succulent with small, fleshy green
+    leaves and trailing stems. Its cascading growth makes it a lovely choice for
+    hanging baskets and decorative pots.
+  careInstructions: Grow in a sunny or partially shaded location with well-drained
+    soil. Water sparingly and trim excess growth to maintain its shape.
+  plantImage: {fileID: -1936833121836953028, guid: f242837a03a0ac54f9e0924ab7c815f7, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 25
+  growingDuration: 50
+  waterPerClick: 50
+  waterDrainPerSecond: 0.8

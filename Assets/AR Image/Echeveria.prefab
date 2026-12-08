@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6702779877887532175}
+  - component: {fileID: 1136162102704003131}
   m_Layer: 0
   m_Name: Echeveria
   m_TagString: Untagged
@@ -122,3 +123,31 @@ Transform:
   - {fileID: 6157892917551853015}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!114 &1136162102704003131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6219152663631562293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: echeveria
+  plantName: Echeveria
+  description: Echeveria is a charming succulent with thick leaves arranged in a
+    beautiful flower-like rosette. Its compact shape makes it a popular decorative
+    plant for small spaces.
+  careInstructions: Keep in a bright, well-ventilated area. Allow the soil to dry
+    between watering and avoid water collecting between its leaves. In Singapore,
+    protect it from excessive humidity and rain.
+  plantImage: {fileID: 2004785592599728694, guid: 481ac2f928baede48960c574a1c0feb4, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 50
+  growingDuration: 100
+  waterPerClick: 50
+  waterDrainPerSecond: 0.4

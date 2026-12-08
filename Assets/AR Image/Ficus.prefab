@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1668431439003460703}
   - component: {fileID: 2344315026630388730}
   - component: {fileID: 534900662223953712}
+  - component: {fileID: -9192127113825833457}
   m_Layer: 0
   m_Name: Ficus
   m_TagString: Untagged
@@ -90,3 +91,29 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-9192127113825833457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048193493030239973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: ficus
+  plantName: Ficus
+  description: Ficus is a decorative plant known for its lush green foliage and elegant
+    branches. It adds a natural and refreshing touch to indoor living spaces.
+  careInstructions: Place in bright, indirect sunlight. Water when the upper layer
+    of soil becomes dry and avoid frequent changes in its environment.
+  plantImage: {fileID: 4322071647398463452, guid: 5437b71dd5583ff4690dce2795e37f2b, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 30
+  growingDuration: 60
+  waterPerClick: 50
+  waterDrainPerSecond: 1.2

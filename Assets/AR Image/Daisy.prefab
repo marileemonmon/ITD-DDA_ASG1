@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7774042149308641436}
+  - component: {fileID: 3646926649896506123}
   m_Layer: 0
   m_Name: Daisy
   m_TagString: Untagged
@@ -33,6 +34,33 @@ Transform:
   - {fileID: 6363971322955365834}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -150, y: -90, z: -90}
+--- !u!114 &3646926649896506123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2073769086457742806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aa0009132be714b858e6b013bea266, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantData
+  plantID: daisy
+  plantName: Daisy
+  description: White Daisy is a cheerful flowering plant recognised by its delicate
+    white petals and bright yellow centres. Its simple and beautiful flowers bring
+    a fresh, lively feeling to any garden.
+  careInstructions: Provide sufficient sunlight and water when the soil begins to
+    dry. Use well-drained soil and remove faded flowers where appropriate.
+  plantImage: {fileID: -5070302880846030699, guid: 901182cc805239a4287499466295fbc9, type: 3}
+  seedlingPrefab: {fileID: 0}
+  growingPrefab: {fileID: 0}
+  maturePrefab: {fileID: 0}
+  seedlingDuration: 15
+  growingDuration: 30
+  waterPerClick: 50
+  waterDrainPerSecond: 2
 --- !u!1 &4669570048807729241
 GameObject:
   m_ObjectHideFlags: 0

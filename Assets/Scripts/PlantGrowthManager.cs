@@ -13,12 +13,12 @@ public class PlantGrowthManager : MonoBehaviour
     // IPL07: Singleton
     public static PlantGrowthManager instance;
 
-    [Header("Plant Setup")]
+    // Plant setup
     public PlantData[] allPlants;
     public PlantData selectedPlant;
     public Transform plantSpawnPoint;
 
-    [Header("UI Text")]
+    // UI: TextMeshPro
     public TMP_Text plantNameText;
     public TMP_Text plantDescriptionText;
     public TMP_Text careInstructionsText;
@@ -28,13 +28,10 @@ public class PlantGrowthManager : MonoBehaviour
     public TMP_Text timerText;
     public TMP_Text feedbackText;
 
-    [Header("UI Components")]
-    public Slider growthSlider;
-    public Slider waterSlider;
     public Image plantImage;
     public Button waterButton;
 
-    [Header("Plant Statistics")]
+    // Plant statistics
     public float growth = 0f;
     public float water = 0f;
     public int currentStage = 0;
@@ -46,16 +43,11 @@ public class PlantGrowthManager : MonoBehaviour
     private bool isLoading = false;
     private float saveTimer = 0f;
 
-    // Firebase variables
+    // Firebase database
     private DatabaseReference plantReference;
     private string userID;
 
-    // Outside syllabus:
-    // Prevents an old loading request from
-    // replacing a newly selected plant.
-    private int loadVersion = 0;
-
-    // Stores the data retrieved from Firebase.
+    // DDA: Class for retrieving saved JSON data
     [Serializable]
     public class PlantProgress
     {
@@ -82,7 +74,7 @@ public class PlantGrowthManager : MonoBehaviour
         }
     }
 
-    // FIND THE SELECTED PLANT
+    // SELECT PLANT USING ITS ID
 
     public void LoadPlantByID(string plantID)
     {
@@ -96,70 +88,79 @@ public class PlantGrowthManager : MonoBehaviour
             }
         }
 
-        ShowFeedback("Plant not found.");
+        ShowFeedback("Plant not found!");
     }
 
-    // LOAD PLANT AND FIREBASE PROGRESS
+    // LOAD THE SELECTED PLANT
 
     public void LoadPlant(PlantData plant)
     {
         if (plant == null || isLoading)
+        {
             return;
+        }
 
         FirebaseUser user =
             FirebaseAuth.DefaultInstance.CurrentUser;
 
         if (user == null)
         {
-            ShowFeedback("Please log in first.");
+            ShowFeedback("Please log in first!");
             return;
         }
 
-        if (string.IsNullOrEmpty(plant.plantID))
+        if (string.IsNullOrEmpty(plant.plantID) ||
+            plant.seedlingDuration <= 0 ||
+            plant.growingDuration <= 0 ||
+            plant.waterPerClick <= 0 ||
+            plant.waterDrainPerSecond < 0)
         {
-            ShowFeedback("Plant ID is missing.");
+            ShowFeedback("Check your PlantData settings!");
             return;
         }
 
-        // Save the previous plant before switching.
+        // Save and remove the previous plant
         ClearPlant();
 
         selectedPlant = plant;
         userID = user.UserId;
 
-        isLoading = true;
-
-        int request = ++loadVersion;
-
-        growth = 0f;
-        water = 0f;
+        growth = 0;
+        water = 0;
         currentStage = 0;
-        stageTimer = 0f;
-        saveTimer = 0f;
+        stageTimer = 0;
+        saveTimer = 0;
+
+        isLoading = true;
 
         UpdatePlantInformation();
         UpdateUI();
 
         ShowFeedback("Loading your plant...");
 
-        // DDA: Get the current user's plant record.
+        // DDA: Realtime Database reference
         plantReference = FirebaseDatabase.DefaultInstance
             .GetReference("users")
             .Child(userID)
             .Child("plants")
-            .Child(plant.plantID);
+            .Child(selectedPlant.plantID);
 
+        // DDA: Retrieve saved plant progress
         plantReference.GetValueAsync()
             .ContinueWithOnMainThread(task =>
         {
-            if (this == null ||
-                request != loadVersion ||
-                !IsCorrectUser())
+            if (this == null)
             {
                 return;
             }
 
             isLoading = false;
+
+            if (selectedPlant == null || !IsCorrectUser())
+            {
+                ClearPlant();
+                return;
+            }
 
             if (task.IsFaulted || task.IsCanceled)
             {
@@ -172,28 +173,51 @@ public class PlantGrowthManager : MonoBehaviour
 
             if (snapshot.Exists)
             {
-                // DDA: Convert Firebase JSON into C# data.
+                string json = snapshot.GetRawJsonValue();
+
                 PlantProgress savedPlant =
-                    JsonUtility.FromJson<PlantProgress>(
-                        snapshot.GetRawJsonValue());
+                    JsonUtility.FromJson<PlantProgress>(json);
 
                 if (savedPlant != null)
                 {
-                    water = Mathf.Clamp(
-                        savedPlant.water, 0f, 100f);
-
-                    currentStage = Mathf.Clamp(
-                        savedPlant.currentStage, 0, 2);
-
-                    stageTimer = Mathf.Clamp(
-                        savedPlant.stageTimer,
-                        0f, GetStageDuration());
+                    growth = savedPlant.growth;
+                    water = savedPlant.water;
+                    currentStage = savedPlant.currentStage;
+                    stageTimer = savedPlant.stageTimer;
                 }
             }
 
+            // Keep saved statistics within valid limits
+            if (water > 100)
+            {
+                water = 100;
+            }
+
+            if (water < 0)
+            {
+                water = 0;
+            }
+
+            if (currentStage < 0)
+            {
+                currentStage = 0;
+            }
+
+            if (currentStage > 2)
+            {
+                currentStage = 2;
+            }
+
+            if (stageTimer < 0)
+            {
+                stageTimer = 0;
+            }
+
+            CheckGrowthStage();
+            CalculateGrowth();
+
             plantLoaded = true;
 
-            CalculateGrowth();
             SpawnPlant();
             UpdateUI();
 
@@ -206,7 +230,6 @@ public class PlantGrowthManager : MonoBehaviour
                 ShowFeedback("Your plant is ready!");
             }
 
-            // Create a record if this is a new plant.
             if (!snapshot.Exists)
             {
                 SavePlantProgress();
@@ -214,74 +237,116 @@ public class PlantGrowthManager : MonoBehaviour
         });
     }
 
-    // UPDATE THE PLANT EVERY FRAME
+    // PLANT GROWTH
 
     void Update()
     {
-        if (plantLoaded || isLoading)
+        if (!plantLoaded)
         {
-            if (!IsCorrectUser())
-            {
-                ClearPlant();
-                return;
-            }
+            return;
         }
 
-        if (!plantLoaded || selectedPlant == null)
+        if (!IsCorrectUser())
+        {
+            ClearPlant();
             return;
+        }
 
         if (currentStage == 2)
+        {
             return;
+        }
 
-        if (water > 0f)
+        // Plant only grows when it has water
+        if (water > 0)
         {
             // Outside provided syllabus:
-            // Time.deltaTime is the time between frames.
+            // Time.deltaTime measures seconds between frames.
             float timePassed = Time.deltaTime;
 
-            float drain = Mathf.Max(
-                0f, selectedPlant.waterDrainPerSecond);
+            float drain =
+                selectedPlant.waterDrainPerSecond;
 
-            // Do not continue growing after water runs out.
-            if (drain > 0f)
+            // Stop growth when water runs out
+            if (drain > 0)
             {
-                timePassed = Mathf.Min(
-                    timePassed, water / drain);
+                float availableTime = water / drain;
+
+                if (timePassed > availableTime)
+                {
+                    timePassed = availableTime;
+                }
+            }
+
+            // Stop consuming water at maturity
+            float remainingGrowth =
+                GetStageDuration() - stageTimer;
+
+            if (currentStage == 0)
+            {
+                remainingGrowth +=
+                    selectedPlant.growingDuration;
+            }
+
+            if (timePassed > remainingGrowth)
+            {
+                timePassed = remainingGrowth;
             }
 
             stageTimer += timePassed;
 
             water -= drain * timePassed;
 
-            // Outside syllabus: Clamp limits a value.
-            water = Mathf.Clamp(water, 0f, 100f);
+            if (water < 0)
+            {
+                water = 0;
+            }
 
             int previousStage = currentStage;
 
             CheckGrowthStage();
             CalculateGrowth();
+
+            // Change model when the stage changes
+            if (currentStage != previousStage)
+            {
+                SpawnPlant();
+
+                if (currentStage == 1)
+                {
+                    ShowFeedback("Your plant has grown!");
+                }
+                else if (currentStage == 2)
+                {
+                    ShowFeedback(
+                        "Congratulations! Your plant is fully grown!");
+                }
+            }
+
             UpdateUI();
 
-            // Save progress every five seconds
-            // while the plant is growing.
+            // Save progress every 5 seconds
             saveTimer += Time.deltaTime;
 
-            if (saveTimer >= 5f ||
-                previousStage != currentStage ||
-                water <= 0f)
+            if (saveTimer >= 5 ||
+                currentStage != previousStage ||
+                water <= 0)
             {
-                saveTimer = 0f;
+                saveTimer = 0;
+
                 SavePlantProgress();
             }
         }
     }
 
-    // WATERING BUTTON
+    // WATER BUTTON
 
     public void WaterPlant()
     {
         if (!plantLoaded || !IsCorrectUser())
+        {
             return;
+        }
 
         if (currentStage == 2)
         {
@@ -289,7 +354,7 @@ public class PlantGrowthManager : MonoBehaviour
             return;
         }
 
-        if (water >= 100f)
+        if (water >= 100)
         {
             ShowFeedback("Your plant has enough water!");
             return;
@@ -297,7 +362,10 @@ public class PlantGrowthManager : MonoBehaviour
 
         water += selectedPlant.waterPerClick;
 
-        water = Mathf.Clamp(water, 0f, 100f);
+        if (water > 100)
+        {
+            water = 100;
+        }
 
         ShowFeedback("Your plant feels refreshed!");
 
@@ -305,87 +373,78 @@ public class PlantGrowthManager : MonoBehaviour
         SavePlantProgress();
     }
 
-    // CHECK IF THE PLANT IS READY TO EVOLVE
+    // CHECK GROWTH STAGES
 
     void CheckGrowthStage()
     {
-        int previousStage = currentStage;
-
-        // Carry any remaining time into the next stage.
-        while (currentStage < 2 &&
-               stageTimer >= GetStageDuration())
+        // Seedling to Growing
+        if (currentStage == 0 &&
+            stageTimer >= selectedPlant.seedlingDuration)
         {
-            stageTimer -= GetStageDuration();
-            currentStage++;
+            stageTimer -= selectedPlant.seedlingDuration;
+
+            currentStage = 1;
         }
 
-        if (currentStage != previousStage)
+        // Growing to Mature
+        if (currentStage == 1 &&
+            stageTimer >= selectedPlant.growingDuration)
         {
-            SpawnPlant();
+            currentStage = 2;
+        }
 
-            if (currentStage == 1)
-            {
-                ShowFeedback(
-                    "Your plant has grown to Stage 2!");
-            }
-            else if (currentStage == 2)
-            {
-                stageTimer = 0f;
-                growth = 100f;
-
-                ShowFeedback(
-                    "Congratulations! Your plant is fully grown!");
-            }
+        if (currentStage == 2)
+        {
+            stageTimer = 0;
         }
     }
 
-    // GET THE CURRENT STAGE'S GROWTH DURATION
+    // GET CURRENT STAGE DURATION
 
     float GetStageDuration()
     {
         if (currentStage == 0)
         {
-            return Mathf.Max(
-                1f, selectedPlant.seedlingDuration);
+            return selectedPlant.seedlingDuration;
         }
         else if (currentStage == 1)
         {
-            return Mathf.Max(
-                1f, selectedPlant.growingDuration);
+            return selectedPlant.growingDuration;
         }
 
-        return 0f;
+        return 0;
     }
 
-    // CALCULATE THE OVERALL GROWTH PERCENTAGE
+    // CALCULATE OVERALL GROWTH PERCENTAGE
 
     void CalculateGrowth()
     {
-        float seedlingTime = Mathf.Max(
-            1f, selectedPlant.seedlingDuration);
-
-        float growingTime = Mathf.Max(
-            1f, selectedPlant.growingDuration);
-
-        float totalTime = seedlingTime + growingTime;
+        float totalDuration =
+            selectedPlant.seedlingDuration +
+            selectedPlant.growingDuration;
 
         float completedTime = stageTimer;
 
         if (currentStage == 1)
         {
-            completedTime += seedlingTime;
+            completedTime +=
+                selectedPlant.seedlingDuration;
         }
-        else if (currentStage == 2)
+
+        if (currentStage == 2)
         {
-            completedTime = totalTime;
+            completedTime = totalDuration;
         }
 
-        growth = completedTime / totalTime * 100f;
+        growth = completedTime / totalDuration * 100;
 
-        growth = Mathf.Clamp(growth, 0f, 100f);
+        if (growth > 100)
+        {
+            growth = 100;
+        }
     }
 
-    // SPAWN THE CORRECT GROWTH MODEL
+    // L6: INSTANTIATE THE PLANT MODEL
 
     void SpawnPlant()
     {
@@ -397,7 +456,7 @@ public class PlantGrowthManager : MonoBehaviour
 
         if (plantSpawnPoint == null)
         {
-            Debug.LogError("PlantSpawnPoint is missing.");
+            Debug.LogError("PlantSpawnPoint is missing!");
             return;
         }
 
@@ -416,30 +475,34 @@ public class PlantGrowthManager : MonoBehaviour
             prefab = selectedPlant.maturePrefab;
         }
 
-        // L6: Instantiate a prefab
-        // L2: Parenting objects
         if (prefab != null)
         {
+            // L6: Instantiate
             spawnedPlant = Instantiate(
-                prefab, plantSpawnPoint, false);
+                prefab,
+                plantSpawnPoint.position,
+                plantSpawnPoint.rotation);
+
+            // L2: Parenting
+            spawnedPlant.transform.SetParent(
+                plantSpawnPoint);
 
             spawnedPlant.SetActive(true);
         }
         else
         {
-            Debug.LogWarning(
-                "No prefab assigned for this growth stage.");
+            Debug.LogWarning("Growth prefab is missing!");
         }
     }
 
-    // DISPLAY THE SELECTED PLANT'S INFORMATION
+    // UI: DISPLAY PLANT INFORMATION
 
     void UpdatePlantInformation()
     {
-        // UI: Updating TextMeshPro text
         if (plantNameText != null)
         {
-            plantNameText.text = selectedPlant.plantName;
+            plantNameText.text =
+                selectedPlant.plantName;
         }
 
         if (plantDescriptionText != null)
@@ -457,36 +520,25 @@ public class PlantGrowthManager : MonoBehaviour
         // UI: Sprite swapping
         if (plantImage != null)
         {
-            plantImage.sprite = selectedPlant.plantImage;
+            plantImage.sprite =
+                selectedPlant.plantImage;
         }
     }
 
-    // UPDATE THE GAME UI
+    // UI: UPDATE PLANT STATISTICS
 
     void UpdateUI()
     {
         if (growthText != null)
         {
             growthText.text =
-                "Growth: " + Mathf.FloorToInt(growth) + "%";
+                "Growth: " + (int)growth + "%";
         }
 
         if (waterText != null)
         {
             waterText.text =
-                "Water: " + Mathf.FloorToInt(water) + "%";
-        }
-
-        if (growthSlider != null)
-        {
-            growthSlider.maxValue = 100f;
-            growthSlider.value = growth;
-        }
-
-        if (waterSlider != null)
-        {
-            waterSlider.maxValue = 100f;
-            waterSlider.value = water;
+                "Water: " + (int)water + "%";
         }
 
         if (stageText != null)
@@ -499,7 +551,7 @@ public class PlantGrowthManager : MonoBehaviour
             {
                 stageText.text = "Stage 2: Growing";
             }
-            else if (currentStage == 2)
+            else
             {
                 stageText.text = "Stage 3: Mature";
             }
@@ -515,44 +567,41 @@ public class PlantGrowthManager : MonoBehaviour
             {
                 timerText.text = "Fully grown!";
             }
-            else if (water <= 0f)
+            else if (water <= 0)
             {
-                timerText.text = "Water your plant to grow!";
+                timerText.text =
+                    "Water your plant to grow!";
             }
             else
             {
                 float remainingTime =
                     GetStageDuration() - stageTimer;
 
-                timerText.text = "Next stage: " +
-                    Mathf.CeilToInt(
-                        Mathf.Max(0f, remainingTime)) + "s";
+                timerText.text =
+                    "Next stage: " +
+                    (int)remainingTime + " seconds";
             }
         }
 
         if (waterButton != null)
         {
             waterButton.interactable =
-                plantLoaded &&
-                currentStage < 2 &&
-                water < 100f;
+                plantLoaded && currentStage < 2;
         }
     }
 
-    // SAVE PLANT PROGRESS TO FIREBASE
+    // DDA: SAVE TO REALTIME DATABASE
 
     public void SavePlantProgress()
     {
         if (!plantLoaded ||
             plantReference == null ||
-            selectedPlant == null ||
             !IsCorrectUser())
         {
             return;
         }
 
-        // Dictionary:
-        // Also used in your school's ImageTracker script.
+        // Dictionary is also used in your ImageTracker.
         Dictionary<string, object> progress =
             new Dictionary<string, object>();
 
@@ -563,16 +612,13 @@ public class PlantGrowthManager : MonoBehaviour
         progress.Add("currentStage", currentStage);
         progress.Add("stageTimer", (double)stageTimer);
 
-        // DDA: Firebase server timestamp
-        progress.Add("lastSavedAt", ServerValue.Timestamp);
-
         plantReference.UpdateChildrenAsync(progress)
             .ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
             {
-                Debug.LogError(
-                    "Failed to save: " + task.Exception);
+                Debug.LogError("Plant saving failed!");
+                Debug.LogError(task.Exception);
             }
             else
             {
@@ -581,27 +627,28 @@ public class PlantGrowthManager : MonoBehaviour
         });
     }
 
-    // CHECK THAT THE CORRECT USER IS LOGGED IN
+    // CHECK LOGGED-IN USER
 
     bool IsCorrectUser()
     {
         FirebaseUser user =
             FirebaseAuth.DefaultInstance.CurrentUser;
 
-        return user != null &&
-               user.UserId == userID;
+        if (user != null && user.UserId == userID)
+        {
+            return true;
+        }
+
+        return false;
     }
 
-    // CLEAR THE CURRENT PLANT
+    // REMOVE CURRENT PLANT
 
     public void ClearPlant()
     {
         SavePlantProgress();
 
         plantLoaded = false;
-        isLoading = false;
-
-        loadVersion++;
 
         if (spawnedPlant != null)
         {
@@ -620,39 +667,13 @@ public class PlantGrowthManager : MonoBehaviour
         }
     }
 
-    // DISPLAY FEEDBACK
+    // UI: PLAYER FEEDBACK
 
     void ShowFeedback(string message)
     {
         if (feedbackText != null)
         {
             feedbackText.text = message;
-        }
-    }
-
-    // Outside provided syllabus:
-    // Save when the mobile app is paused.
-    void OnApplicationPause(bool paused)
-    {
-        if (paused)
-        {
-            SavePlantProgress();
-        }
-    }
-
-    void OnDisable()
-    {
-        if (instance == this)
-        {
-            ClearPlant();
-        }
-    }
-
-    void OnDestroy()
-    {
-        if (instance == this)
-        {
-            instance = null;
         }
     }
 }

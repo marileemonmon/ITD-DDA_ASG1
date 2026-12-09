@@ -31,8 +31,8 @@ public class LoginTransition : MonoBehaviour
 
     IEnumerator ChangePage()
     {
-        // Wait 5 seconds after the success message appears
-        yield return new WaitForSecondsRealtime(5f);
+        // Wait 3 seconds after the success message appears
+        yield return new WaitForSecondsRealtime(3f);
 
         homePage.SetActive(true);
         loginPage.SetActive(false);

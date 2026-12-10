@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 36d4c2556e95bdd43a413ebd87baa2e2
+guid: 76135fb85fa5e704fb6ff1757b33b2a7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7886797353266979231
-    second: Little Roots Botanical Scanner Frame_0
+      213: 2151090206498367020
+    second: ARScanPage_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,7 +126,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Little Roots Botanical Scanner Frame_0
+      name: ARScanPage_0
       rect:
         serializedVersion: 2
         x: 0
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 16ed70fd7977c8290800000000000000
-      internalID: -7886797353266979231
+      spriteID: c26282655253add10800000000000000
+      internalID: 2151090206498367020
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Little Roots Botanical Scanner Frame_0: -7886797353266979231
+      ARScanPage_0: 2151090206498367020
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6bd53c48c8afa66449dec15a0c0f746d
+guid: f1774d4ce815c7f4bacee1981ef5200c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4966447026822845920
-    second: Frame 12_0
+      213: -4851065649453658923
+    second: home_page_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,7 +126,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Frame 12_0
+      name: home_page_0
       rect:
         serializedVersion: 2
         x: 0
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0e5129de14d5ce440800000000000000
-      internalID: 4966447026822845920
+      spriteID: 5dc073e6e7d8dacb0800000000000000
+      internalID: -4851065649453658923
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Frame 12_0: 4966447026822845920
+      home_page_0: -4851065649453658923
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

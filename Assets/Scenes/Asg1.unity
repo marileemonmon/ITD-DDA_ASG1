@@ -1631,8 +1631,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39fa765e44a57eb4eb09cf1f6881ff22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MyPlantsManager
-  arScanPage: {fileID: 532100801}
-  imageTracker: {fileID: 331264288}
   slots:
   - plant: {fileID: 458011642}
     plantImage: {fileID: 1454429161}
@@ -1650,20 +1648,8 @@ MonoBehaviour:
     plantImage: {fileID: 234913261}
     progressText: {fileID: 615627888}
     progressBarFill: {fileID: 966531198}
-  plantNames:
-  - AloeVera
-  - Echeveria
-  - Ficus
-  - Purple_Angelonia
-  - Stringy_Stonecrop
-  - Daisy
-  plantPictures:
-  - {fileID: 406130785727494307, guid: e117d0db987402545b76ec1c558ad4b5, type: 3}
-  - {fileID: 2004785592599728694, guid: 481ac2f928baede48960c574a1c0feb4, type: 3}
-  - {fileID: 4322071647398463452, guid: 5437b71dd5583ff4690dce2795e37f2b, type: 3}
-  - {fileID: -6943047721628014037, guid: 981e55bc9ea4195478ca6dc3365b1918, type: 3}
-  - {fileID: -1936833121836953028, guid: f242837a03a0ac54f9e0924ab7c815f7, type: 3}
-  - {fileID: -5070302880846030699, guid: 901182cc805239a4287499466295fbc9, type: 3}
+  arScanPage: {fileID: 0}
+  imageTracker: {fileID: 0}
 --- !u!114 &86790386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5493,7 +5479,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &480944606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21171,7 +21157,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1556301022
 RectTransform:
   m_ObjectHideFlags: 0

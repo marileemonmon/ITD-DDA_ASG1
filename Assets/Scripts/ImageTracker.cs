@@ -1,34 +1,36 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Transformers;
 
 public class ImageTracker : MonoBehaviour
 {
-    [SerializeField]
-    private ARTrackedImageManager trackedImageManager;
+    [SerializeField] private ARTrackedImageManager trackedImageManager;
+    [SerializeField] private GameObject[] placeablePrefabs;
+    [SerializeField] private MyPlantsManager myPlantsManager;
 
-    [SerializeField]
-    private GameObject[] placeablePrefabs;
+    private sealed class PlantPlacement
+    {
+        public GameObject prefab;
+        public PlantData data;
+        public GameObject instance;
+        public Transform placementRoot;
+        public ARTrackedImage marker;
+    }
 
-    [SerializeField]
-    private MyPlantsManager myPlantsManager;
-
-    private Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
-
-    private Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
-
-    private PlantWaterEffect waterEffect;
-
-    private string[] someArray = new string[] { "Image1", "Image2", "Image3" };
-
-    [System.Serializable]
+    [Serializable]
     private class SavedPlantTransform
     {
         public Vector3 position;
         public Vector3 rotation;
         public Vector3 scale;
     }
+
+    private readonly Dictionary<string, PlantPlacement> plants = new Dictionary<string, PlantPlacement>();
+    private PlantWaterEffect waterEffect;
 
     private void Start()
     {
@@ -37,100 +39,165 @@ public class ImageTracker : MonoBehaviour
             myPlantsManager = FindFirstObjectByType<MyPlantsManager>(FindObjectsInactive.Include);
         }
 
-        if (trackedImageManager != null)
+        if (trackedImageManager == null)
         {
-            trackedImageManager.trackablesChanged.AddListener(OnImageChanged);
-            SetupPrefabs();
+            return;
         }
-    }
 
-    void SetupPrefabs()
-    {
         foreach (GameObject prefab in placeablePrefabs)
         {
-            if (prefab == null || spawnedPrefabs.ContainsKey(prefab.name.Trim()))
+            if (prefab != null)
             {
-                continue;
-            }
-
-            GameObject newPrefab = Instantiate(prefab);
-            newPrefab.name = prefab.name;
-            newPrefab.SetActive(false);
-
-            spawnedPrefabs.Add(prefab.name.Trim(), newPrefab);
-            spawnedObjects.Add(newPrefab, prefab);
-        }
-    }
-
-    void OnImageChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
-    {
-        foreach (ARTrackedImage trackedImage in eventArgs.added)
-        {
-            UpdateImage(trackedImage);
-        }
-
-        foreach (ARTrackedImage trackedImage in eventArgs.updated)
-        {
-            UpdateImage(trackedImage);
-        }
-
-        foreach (KeyValuePair<TrackableId, ARTrackedImage> lostObj in eventArgs.removed)
-        {
-            if (lostObj.Value != null)
-            {
-                HidePlant(lostObj.Value.referenceImage.name.Trim());
-            }
-        }
-    }
-
-    void UpdateImage(ARTrackedImage trackedImage)
-    {
-        if (trackedImage != null)
-        {
-            string imageName = trackedImage.referenceImage.name.Trim();
-
-            if (!spawnedPrefabs.ContainsKey(imageName))
-            {
-                Debug.LogWarning("No prefab found for: " + imageName);
-                return;
-            }
-
-            GameObject plant = spawnedPrefabs[imageName];
-
-            if (trackedImage.trackingState == TrackingState.Limited ||
-                trackedImage.trackingState == TrackingState.None)
-            {
-                // Save the changes before hiding the plant
-                HidePlant(imageName);
-            }
-            else if (trackedImage.trackingState == TrackingState.Tracking)
-            {
-                Debug.Log(trackedImage.gameObject.name + " is being tracked.");
-
-                // Enable the associated content
-                if (plant.transform.parent != trackedImage.transform)
+                plants.TryAdd(prefab.name.Trim(), new PlantPlacement
                 {
-                    Debug.Log("Enabling associated content: " + plant.name);
+                    prefab = prefab,
+                    data = prefab.GetComponent<PlantData>()
+                });
+            }
+        }
 
-                    plant.transform.SetParent(trackedImage.transform, false);
+        trackedImageManager.trackablesChanged.AddListener(OnImagesChanged);
+        foreach (ARTrackedImage image in trackedImageManager.trackables)
+        {
+            UpdateImage(image);
+        }
+    }
 
-                    // Load the last saved position, rotation and scale
-                    LoadPlantTransform(imageName);
+    private void OnImagesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> changes)
+    {
+        foreach (ARTrackedImage image in changes.added)
+        {
+            UpdateImage(image);
+        }
 
-                    plant.SetActive(true);
-                    if (myPlantsManager != null)
-                    {
-                        PlantData data = spawnedObjects[plant].GetComponent<PlantData>();
-                        myPlantsManager.AddPlant(data);
-                    }
+        foreach (ARTrackedImage image in changes.updated)
+        {
+            UpdateImage(image);
+        }
+
+        foreach (var removed in changes.removed)
+        {
+            ARTrackedImage image = removed.Value;
+            if (image != null &&
+                plants.TryGetValue(image.referenceImage.name.Trim(), out PlantPlacement plant) &&
+                plant.marker == image)
+            {
+                plant.marker = null;
+            }
+        }
+    }
+
+    private void UpdateImage(ARTrackedImage image)
+    {
+        if (image == null || image.trackingState != TrackingState.Tracking ||
+            !plants.TryGetValue(image.referenceImage.name.Trim(), out PlantPlacement plant))
+        {
+            return;
+        }
+
+        bool newMarker = plant.marker != image;
+        plant.marker = image;
+
+        if (plant.instance == null)
+        {
+            SpawnPlant(plant, image);
+            newMarker = true;
+        }
+
+        if (newMarker && myPlantsManager != null)
+        {
+            myPlantsManager.AddPlant(plant.data);
+        }
+    }
+
+    private void SpawnPlant(PlantPlacement plant, ARTrackedImage image)
+    {
+        // The marker supplies the starting pose. This root survives lost or removed trackables.
+        GameObject root = new GameObject(plant.prefab.name + " Placement");
+        root.SetActive(false);
+        root.transform.SetParent(image.transform, false);
+        root.transform.SetParent(trackedImageManager.transform, true);
+
+        plant.placementRoot = root.transform;
+        plant.instance = Instantiate(plant.prefab, root.transform, false);
+        plant.instance.name = plant.prefab.name;
+
+        LoadPlantTransform(plant);
+        ConfigureGrab(plant);
+        root.SetActive(true);
+    }
+
+    private void ConfigureGrab(PlantPlacement plant)
+    {
+        GameObject instance = plant.instance;
+        XRGrabInteractable grab = instance.GetComponent<XRGrabInteractable>();
+        if (grab == null)
+        {
+            if (instance.GetComponentInChildren<Collider>(true) == null)
+            {
+                AddGrabCollider(instance);
+            }
+
+            Rigidbody body = instance.GetComponent<Rigidbody>();
+            if (body == null)
+            {
+                body = instance.AddComponent<Rigidbody>();
+            }
+
+            body.useGravity = false;
+            body.isKinematic = true;
+            grab = instance.AddComponent<XRGrabInteractable>();
+            grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            grab.trackRotation = false;
+            if (instance.GetComponent<ARTransformer>() == null)
+            {
+                ARTransformer transformer = instance.AddComponent<ARTransformer>();
+                transformer.objectPlaneTranslationMode = ARTransformer.PlaneTranslationMode.Horizontal;
+            }
+        }
+
+        grab.unparentTransformOnGrab = false;
+        grab.retainTransformParent = true;
+        grab.throwOnDetach = false;
+        grab.selectExited.AddListener(_ => SavePlantTransform(plant));
+    }
+
+    private static void AddGrabCollider(GameObject instance)
+    {
+        Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
+        bool foundBounds = false;
+
+        foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>(true))
+        {
+            Bounds localBounds = renderer.localBounds;
+            Matrix4x4 toPlant = instance.transform.worldToLocalMatrix * renderer.localToWorldMatrix;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                Vector3 point = new Vector3(
+                    (corner & 1) == 0 ? localBounds.min.x : localBounds.max.x,
+                    (corner & 2) == 0 ? localBounds.min.y : localBounds.max.y,
+                    (corner & 4) == 0 ? localBounds.min.z : localBounds.max.z);
+                Vector3 inPlant = toPlant.MultiplyPoint3x4(point);
+                if (foundBounds)
+                {
+                    bounds.Encapsulate(inPlant);
+                }
+                else
+                {
+                    bounds = new Bounds(inPlant, Vector3.zero);
+                    foundBounds = true;
                 }
             }
         }
+
+        BoxCollider box = instance.AddComponent<BoxCollider>();
+        box.center = bounds.center;
+        box.size = foundBounds ? Vector3.Max(bounds.size, Vector3.one * 0.001f) : Vector3.one * 0.1f;
     }
 
     public bool TryPlayWaterEffect(string plantID)
     {
-        GameObject plant = FindTrackedPlant(plantID);
+        PlantPlacement plant = FindPlacedPlant(plantID);
         if (plant == null)
         {
             return false;
@@ -141,37 +208,34 @@ public class ImageTracker : MonoBehaviour
             waterEffect = gameObject.AddComponent<PlantWaterEffect>();
         }
 
-        waterEffect.Play(plant);
+        waterEffect.Play(plant.instance);
         return true;
     }
 
     public bool TryRecenterPlant(string plantID)
     {
-        GameObject plant = FindTrackedPlant(plantID);
+        PlantPlacement plant = FindPlacedPlant(plantID);
         if (plant == null)
         {
             return false;
         }
 
+        if (plant.marker != null && plant.marker.trackingState == TrackingState.Tracking)
+        {
+            plant.placementRoot.SetPositionAndRotation(plant.marker.transform.position, plant.marker.transform.rotation);
+        }
+
         ApplyPrefabTransform(plant);
-        SavePlantTransform(plant.name.Trim());
+        SavePlantTransform(plant);
         return true;
     }
 
-    private GameObject FindTrackedPlant(string plantID)
+    private PlantPlacement FindPlacedPlant(string plantID)
     {
-        foreach (var pair in spawnedObjects)
+        foreach (PlantPlacement plant in plants.Values)
         {
-            GameObject plant = pair.Key;
-            if (plant == null || !plant.activeInHierarchy)
-            {
-                continue;
-            }
-
-            ARTrackedImage marker = plant.GetComponentInParent<ARTrackedImage>();
-            PlantData data = pair.Value.GetComponent<PlantData>();
-            if (marker != null && marker.trackingState == TrackingState.Tracking &&
-                data != null && data.plantID == plantID)
+            if (plant.instance != null && plant.instance.activeInHierarchy &&
+                plant.data != null && plant.data.plantID == plantID)
             {
                 return plant;
             }
@@ -180,87 +244,48 @@ public class ImageTracker : MonoBehaviour
         return null;
     }
 
-    void HidePlant(string imageName)
+    private static void SavePlantTransform(PlantPlacement plant)
     {
-        if (!spawnedPrefabs.ContainsKey(imageName))
-            return;
-
-        GameObject plant = spawnedPrefabs[imageName];
-
-        // Remember the position before removing the parent
-        if (plant.activeSelf && plant.transform.parent != null)
+        Transform pose = plant.instance.transform;
+        SavedPlantTransform data = new SavedPlantTransform
         {
-            SavePlantTransform(imageName);
-        }
+            position = pose.localPosition,
+            rotation = pose.localEulerAngles,
+            scale = pose.localScale
+        };
 
-        plant.transform.SetParent(null);
-        plant.SetActive(false);
-    }
-
-    // Save the plant's current transform
-    void SavePlantTransform(string imageName)
-    {
-        GameObject plant = spawnedPrefabs[imageName];
-
-        SavedPlantTransform data = new SavedPlantTransform();
-
-        data.position = plant.transform.localPosition;
-        data.rotation = plant.transform.localEulerAngles;
-        data.scale = plant.transform.localScale;
-
-        string json = JsonUtility.ToJson(data);
-
-        PlayerPrefs.SetString("Plant_" + imageName, json);
+        PlayerPrefs.SetString("Plant_" + plant.prefab.name.Trim(), JsonUtility.ToJson(data));
         PlayerPrefs.Save();
-
-        Debug.Log(imageName + " position saved!");
     }
 
-    // Load the last saved transform
-    void LoadPlantTransform(string imageName)
+    private static void LoadPlantTransform(PlantPlacement plant)
     {
-        GameObject plant = spawnedPrefabs[imageName];
-
-        string key = "Plant_" + imageName;
-
-        if (PlayerPrefs.HasKey(key))
-        {
-            string json = PlayerPrefs.GetString(key);
-
-            SavedPlantTransform data =
-                JsonUtility.FromJson<SavedPlantTransform>(json);
-
-            plant.transform.localPosition = data.position;
-            plant.transform.localEulerAngles = data.rotation;
-            plant.transform.localScale = data.scale;
-
-            Debug.Log(imageName + " saved position loaded!");
-        }
-        else
+        string json = PlayerPrefs.GetString("Plant_" + plant.prefab.name.Trim(), "");
+        if (string.IsNullOrEmpty(json))
         {
             ApplyPrefabTransform(plant);
+            return;
         }
+
+        SavedPlantTransform data = JsonUtility.FromJson<SavedPlantTransform>(json);
+        plant.instance.transform.SetLocalPositionAndRotation(data.position, Quaternion.Euler(data.rotation));
+        plant.instance.transform.localScale = data.scale;
     }
 
-    private void ApplyPrefabTransform(GameObject plant)
+    private static void ApplyPrefabTransform(PlantPlacement plant)
     {
-        Transform original = spawnedObjects[plant].transform;
-        plant.transform.SetLocalPositionAndRotation(original.localPosition, original.localRotation);
-        plant.transform.localScale = original.localScale;
+        Transform original = plant.prefab.transform;
+        plant.instance.transform.SetLocalPositionAndRotation(original.localPosition, original.localRotation);
+        plant.instance.transform.localScale = original.localScale;
     }
 
-    // Save changes when stopping Play Mode
     private void OnApplicationQuit()
     {
-        foreach (var item in spawnedPrefabs)
+        foreach (PlantPlacement plant in plants.Values)
         {
-            GameObject plant = item.Value;
-
-            if (plant != null &&
-                plant.activeSelf &&
-                plant.transform.parent != null)
+            if (plant.instance != null)
             {
-                SavePlantTransform(item.Key);
+                SavePlantTransform(plant);
             }
         }
     }
@@ -269,10 +294,16 @@ public class ImageTracker : MonoBehaviour
     {
         if (trackedImageManager != null)
         {
-            trackedImageManager.trackablesChanged.RemoveListener(OnImageChanged);
+            trackedImageManager.trackablesChanged.RemoveListener(OnImagesChanged);
+        }
+
+        foreach (PlantPlacement plant in plants.Values)
+        {
+            if (plant.placementRoot != null)
+            {
+                Destroy(plant.placementRoot.gameObject);
+            }
         }
     }
-
-
 }
 

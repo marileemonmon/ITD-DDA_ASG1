@@ -103,6 +103,10 @@ public class ImageTracker : MonoBehaviour
                     LoadPlantTransform(imageName);
 
                     plant.SetActive(true);
+                    if (imageName == "Daisy" && PlantGrowthManager.instance != null)
+                        {
+                            PlantGrowthManager.instance.LoadPlantByID("daisy");
+                        }
                 }
             }
         }

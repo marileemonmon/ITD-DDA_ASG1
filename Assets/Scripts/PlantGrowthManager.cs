@@ -217,8 +217,6 @@ public class PlantGrowthManager : MonoBehaviour
             CalculateGrowth();
 
             plantLoaded = true;
-
-            SpawnPlant();
             UpdateUI();
 
             if (currentStage == 2)
@@ -310,7 +308,6 @@ public class PlantGrowthManager : MonoBehaviour
             // Change model when the stage changes
             if (currentStage != previousStage)
             {
-                SpawnPlant();
 
                 if (currentStage == 1)
                 {

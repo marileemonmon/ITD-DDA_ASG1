@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 
@@ -40,5 +39,11 @@ public class PlantPrice : MonoBehaviour
     public int GetQuantity()
     {
         return quantity;
+    }
+    void OnDisable()
+    {
+        // reset the quantity when leaving the page
+        quantity = 1;
+        UpdatePrice();
     }
 }

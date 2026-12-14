@@ -3361,7 +3361,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &236640261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4297,9 +4297,8 @@ MonoBehaviour:
   - {fileID: 6219152663631562293, guid: d0c7ea57dad80b345937dc8e4f5c6219, type: 3}
   - {fileID: 282527160223021047, guid: 4bb2d6b4e91b7f646aca3d53c7510fd2, type: 3}
   - {fileID: 2048193493030239973, guid: bd02cb2a489ce6149867c60ea4ae8290, type: 3}
-  - {fileID: 8378321558719468824, guid: a3b208e33b4673b47ab15d3f4a7080d4, type: 3}
+  - {fileID: 8378321558719468824, guid: 418897ece898c1b4897f85d5db11432f, type: 3}
   - {fileID: 8779000463249602679, guid: fb51c0eb40e1514408d86435ea3120c0, type: 3}
-  - {fileID: 4001141815344171997, guid: 793715bd7d07fd443bb01814a1e27b02, type: 3}
   - {fileID: 2073769086457742806, guid: e557e34dcb0548a4fa940dea5c04fdd3, type: 3}
 --- !u!114 &331264289
 MonoBehaviour:
@@ -5491,7 +5490,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &480944606
 MonoBehaviour:
   m_ObjectHideFlags: 0

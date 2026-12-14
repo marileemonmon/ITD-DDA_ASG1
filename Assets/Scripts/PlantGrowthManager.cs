@@ -30,6 +30,12 @@ public class PlantGrowthManager : MonoBehaviour
 
     public Image plantImage;
     public Button waterButton;
+    [NonSerialized] public Button retryLoadButton;
+
+    [NonSerialized] public Image growthBar;
+    [NonSerialized] public Image waterBar;
+    public event Action<PlantData, float, int> ProgressChanged;
+    public event Action<PlantData> Watered;
 
     // Plant statistics
     public float growth = 0f;
@@ -41,6 +47,8 @@ public class PlantGrowthManager : MonoBehaviour
 
     private bool plantLoaded = false;
     private bool isLoading = false;
+    private int loadVersion;
+    private float loadDeadline;
     private float saveTimer = 0f;
 
     // Firebase database
@@ -76,26 +84,37 @@ public class PlantGrowthManager : MonoBehaviour
 
     // SELECT PLANT USING ITS ID
 
-    public void LoadPlantByID(string plantID)
+    public PlantData FindPlant(string plantID)
     {
         foreach (PlantData plant in allPlants)
         {
-            if (plant != null &&
-                plant.plantID == plantID)
+            if (plant != null && plant.plantID == plantID)
             {
-                LoadPlant(plant);
-                return;
+                return plant;
             }
         }
 
-        ShowFeedback("Plant not found!");
+        return null;
+    }
+
+    public void LoadPlantByID(string plantID)
+    {
+        PlantData plant = FindPlant(plantID);
+        if (plant != null)
+        {
+            LoadPlant(plant);
+        }
+        else
+        {
+            ShowFeedback("Plant not found!");
+        }
     }
 
     // LOAD THE SELECTED PLANT
 
     public void LoadPlant(PlantData plant)
     {
-        if (plant == null || isLoading)
+        if (plant == null)
         {
             return;
         }
@@ -132,6 +151,8 @@ public class PlantGrowthManager : MonoBehaviour
         saveTimer = 0;
 
         isLoading = true;
+        loadDeadline = Time.unscaledTime + 12f;
+        SetLoadRetryVisible(false);
 
         UpdatePlantInformation();
         UpdateUI();
@@ -145,11 +166,13 @@ public class PlantGrowthManager : MonoBehaviour
             .Child("plants")
             .Child(selectedPlant.plantID);
 
+        int requestedVersion = loadVersion;
+
         // DDA: Retrieve saved plant progress
         plantReference.GetValueAsync()
             .ContinueWithOnMainThread(task =>
         {
-            if (this == null)
+            if (this == null || requestedVersion != loadVersion)
             {
                 return;
             }
@@ -164,8 +187,11 @@ public class PlantGrowthManager : MonoBehaviour
 
             if (task.IsFaulted || task.IsCanceled)
             {
-                ShowFeedback("Unable to load plant. Try again.");
-                Debug.LogError(task.Exception);
+                ShowLoadFailure("Unable to load this plant from Firebase.");
+                if (task.Exception != null)
+                {
+                    Debug.LogException(task.Exception.GetBaseException());
+                }
                 return;
             }
 
@@ -239,6 +265,11 @@ public class PlantGrowthManager : MonoBehaviour
 
     void Update()
     {
+        if (isLoading && Time.unscaledTime >= loadDeadline)
+        {
+            ShowLoadFailure("Firebase is taking too long to respond.");
+        }
+
         if (!plantLoaded)
         {
             return;
@@ -336,6 +367,29 @@ public class PlantGrowthManager : MonoBehaviour
         }
     }
 
+    private void ShowLoadFailure(string message)
+    {
+        loadVersion++;
+        isLoading = false;
+        UpdateUI();
+        if (timerText != null)
+        {
+            timerText.text = "Plant stats unavailable";
+        }
+
+        ShowFeedback(message);
+        SetLoadRetryVisible(true);
+    }
+
+    private void SetLoadRetryVisible(bool visible)
+    {
+        if (retryLoadButton != null)
+        {
+            retryLoadButton.gameObject.SetActive(visible);
+            waterButton.gameObject.SetActive(!visible);
+        }
+    }
+
     // WATER BUTTON
 
     public void WaterPlant()
@@ -368,6 +422,7 @@ public class PlantGrowthManager : MonoBehaviour
 
         UpdateUI();
         SavePlantProgress();
+        Watered?.Invoke(selectedPlant);
     }
 
     // CHECK GROWTH STAGES
@@ -526,6 +581,21 @@ public class PlantGrowthManager : MonoBehaviour
 
     void UpdateUI()
     {
+        if (growthBar != null)
+        {
+            PlantStatsPanel.SetBar(growthBar, growth / 100f);
+        }
+
+        if (waterBar != null)
+        {
+            PlantStatsPanel.SetBar(waterBar, water / 100f);
+        }
+
+        if (plantLoaded)
+        {
+            ProgressChanged?.Invoke(selectedPlant, growth, currentStage);
+        }
+
         if (growthText != null)
         {
             growthText.text =
@@ -645,7 +715,10 @@ public class PlantGrowthManager : MonoBehaviour
     {
         SavePlantProgress();
 
+        loadVersion++;
+        isLoading = false;
         plantLoaded = false;
+        SetLoadRetryVisible(false);
 
         if (spawnedPlant != null)
         {
@@ -661,6 +734,14 @@ public class PlantGrowthManager : MonoBehaviour
         if (waterButton != null)
         {
             waterButton.interactable = false;
+        }
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+        {
+            SavePlantProgress();
         }
     }
 

@@ -11,9 +11,14 @@ public class ImageTracker : MonoBehaviour
     [SerializeField]
     private GameObject[] placeablePrefabs;
 
+    [SerializeField]
+    private MyPlantsManager myPlantsManager;
+
     private Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
 
     private Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
+
+    private PlantWaterEffect waterEffect;
 
     private string[] someArray = new string[] { "Image1", "Image2", "Image3" };
 
@@ -27,6 +32,11 @@ public class ImageTracker : MonoBehaviour
 
     private void Start()
     {
+        if (myPlantsManager == null)
+        {
+            myPlantsManager = FindFirstObjectByType<MyPlantsManager>(FindObjectsInactive.Include);
+        }
+
         if (trackedImageManager != null)
         {
             trackedImageManager.trackablesChanged.AddListener(OnImageChanged);
@@ -38,11 +48,16 @@ public class ImageTracker : MonoBehaviour
     {
         foreach (GameObject prefab in placeablePrefabs)
         {
+            if (prefab == null || spawnedPrefabs.ContainsKey(prefab.name.Trim()))
+            {
+                continue;
+            }
+
             GameObject newPrefab = Instantiate(prefab);
             newPrefab.name = prefab.name;
             newPrefab.SetActive(false);
 
-            spawnedPrefabs.Add(prefab.name, newPrefab);
+            spawnedPrefabs.Add(prefab.name.Trim(), newPrefab);
             spawnedObjects.Add(newPrefab, prefab);
         }
     }
@@ -63,7 +78,7 @@ public class ImageTracker : MonoBehaviour
         {
             if (lostObj.Value != null)
             {
-                HidePlant(lostObj.Value.referenceImage.name);
+                HidePlant(lostObj.Value.referenceImage.name.Trim());
             }
         }
     }
@@ -72,7 +87,7 @@ public class ImageTracker : MonoBehaviour
     {
         if (trackedImage != null)
         {
-            string imageName = trackedImage.referenceImage.name;
+            string imageName = trackedImage.referenceImage.name.Trim();
 
             if (!spawnedPrefabs.ContainsKey(imageName))
             {
@@ -103,13 +118,66 @@ public class ImageTracker : MonoBehaviour
                     LoadPlantTransform(imageName);
 
                     plant.SetActive(true);
-                    if (imageName == "Daisy" && PlantGrowthManager.instance != null)
-                        {
-                            PlantGrowthManager.instance.LoadPlantByID("daisy");
-                        }
+                    if (myPlantsManager != null)
+                    {
+                        PlantData data = spawnedObjects[plant].GetComponent<PlantData>();
+                        myPlantsManager.AddPlant(data);
+                    }
                 }
             }
         }
+    }
+
+    public bool TryPlayWaterEffect(string plantID)
+    {
+        GameObject plant = FindTrackedPlant(plantID);
+        if (plant == null)
+        {
+            return false;
+        }
+
+        if (waterEffect == null)
+        {
+            waterEffect = gameObject.AddComponent<PlantWaterEffect>();
+        }
+
+        waterEffect.Play(plant);
+        return true;
+    }
+
+    public bool TryRecenterPlant(string plantID)
+    {
+        GameObject plant = FindTrackedPlant(plantID);
+        if (plant == null)
+        {
+            return false;
+        }
+
+        ApplyPrefabTransform(plant);
+        SavePlantTransform(plant.name.Trim());
+        return true;
+    }
+
+    private GameObject FindTrackedPlant(string plantID)
+    {
+        foreach (var pair in spawnedObjects)
+        {
+            GameObject plant = pair.Key;
+            if (plant == null || !plant.activeInHierarchy)
+            {
+                continue;
+            }
+
+            ARTrackedImage marker = plant.GetComponentInParent<ARTrackedImage>();
+            PlantData data = pair.Value.GetComponent<PlantData>();
+            if (marker != null && marker.trackingState == TrackingState.Tracking &&
+                data != null && data.plantID == plantID)
+            {
+                return plant;
+            }
+        }
+
+        return null;
     }
 
     void HidePlant(string imageName)
@@ -170,18 +238,15 @@ public class ImageTracker : MonoBehaviour
         }
         else
         {
-            // Use the original prefab settings
-            GameObject original = spawnedObjects[plant];
-
-            plant.transform.localPosition =
-                original.transform.localPosition;
-
-            plant.transform.localRotation =
-                original.transform.localRotation;
-
-            plant.transform.localScale =
-                original.transform.localScale;
+            ApplyPrefabTransform(plant);
         }
+    }
+
+    private void ApplyPrefabTransform(GameObject plant)
+    {
+        Transform original = spawnedObjects[plant].transform;
+        plant.transform.SetLocalPositionAndRotation(original.localPosition, original.localRotation);
+        plant.transform.localScale = original.localScale;
     }
 
     // Save changes when stopping Play Mode

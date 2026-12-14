@@ -33,6 +33,13 @@ public class MyPlantsManager : MonoBehaviour
     private TMP_Text wateringSummary;
     private PlantData wateringPlant;
     private bool waitingForMarker;
+    private static readonly string[] FertiliserOptions = { "Compost", "Worm Castings", "Slow-Release" };
+    private int fertiliserChoice;
+    private string pendingFertiliser;
+    private string fertiliserStatus;
+    private bool waitingForSoil;
+    private int fertiliserRequest;
+    private ARFertiliserPickup soilPickup;
 
     private readonly List<PlantData> plants = new List<PlantData>();
     private readonly Dictionary<string, Vector2> progress = new Dictionary<string, Vector2>();
@@ -63,7 +70,9 @@ public class MyPlantsManager : MonoBehaviour
             imageTracker = FindFirstObjectByType<ImageTracker>(FindObjectsInactive.Include);
         }
 
-        stats = new PlantStatsPanel(canvas.transform, growth, CloseStats);
+        stats = new PlantStatsPanel(canvas.transform, growth, CloseStats, ChangeFertiliser, StartFertiliser);
+        growth.FertiliserChanged += RefreshFertiliser;
+        RefreshFertiliser();
         growth.ProgressChanged += ShowProgress;
         growth.Watered += ShowARWatering;
 
@@ -106,6 +115,7 @@ public class MyPlantsManager : MonoBehaviour
         {
             growth.ProgressChanged -= ShowProgress;
             growth.Watered -= ShowARWatering;
+            growth.FertiliserChanged -= RefreshFertiliser;
         }
     }
 
@@ -224,6 +234,8 @@ public class MyPlantsManager : MonoBehaviour
 
         stats.Root.transform.SetAsLastSibling();
         stats.Root.SetActive(true);
+        stats.ApplyPlantTheme(plant, growth);
+        fertiliserChoice = 0;
         growth.LoadPlant(plant);
     }
 
@@ -236,6 +248,72 @@ public class MyPlantsManager : MonoBehaviour
         }
     }
 
+    private void ChangeFertiliser()
+    {
+        fertiliserChoice = (fertiliserChoice + 1) % FertiliserOptions.Length;
+        RefreshFertiliser();
+    }
+
+    private void RefreshFertiliser()
+    {
+        stats.SetFertiliser(growth.Fertiliser, FertiliserOptions[fertiliserChoice],
+            wateringHUD != null && growth.CanApplyFertiliser);
+    }
+
+    private void StartFertiliser()
+    {
+        if (wateringHUD == null || !growth.CanApplyFertiliser || growth.selectedPlant == null ||
+            growth.Fertiliser == FertiliserOptions[fertiliserChoice])
+        {
+            return;
+        }
+
+        pendingFertiliser = FertiliserOptions[fertiliserChoice];
+        waitingForSoil = true;
+        fertiliserStatus = null;
+        OpenARPlant(growth.selectedPlant);
+    }
+
+    public void PlaceFertiliserOnSurface(Vector3 position, Vector3 _)
+    {
+        if (!waitingForSoil || wateringPlant == null || arScanPage == null || !arScanPage.activeInHierarchy ||
+            !imageTracker.HasPlacedPlant(wateringPlant.plantID))
+        {
+            return;
+        }
+
+        soilPickup = imageTracker.SpawnFertiliser(wateringPlant.plantID, position, SaveDroppedFertiliser);
+        if (soilPickup == null)
+        {
+            fertiliserStatus = "Fertiliser prefab could not be loaded.";
+            return;
+        }
+
+        waitingForSoil = false;
+        fertiliserStatus = null;
+        UpdateWateringSummary();
+    }
+
+    private void SaveDroppedFertiliser()
+    {
+        int request = fertiliserRequest;
+        PlantData plant = wateringPlant;
+        string fertiliser = pendingFertiliser;
+        soilPickup = null;
+        fertiliserStatus = "Saving " + fertiliser + "…";
+
+        growth.ApplyFertiliser(plant, fertiliser, saved =>
+        {
+            if (this == null || request != fertiliserRequest)
+            {
+                return;
+            }
+
+            waitingForSoil = !saved;
+            fertiliserStatus = saved ? fertiliser + " applied!" : "Could not save. Tap a surface to try again.";
+        });
+    }
+
     private void ShowARWatering(PlantData plant)
     {
         if (wateringHUD == null || (!stats.Root.activeSelf && !wateringHUD.activeInHierarchy))
@@ -243,8 +321,13 @@ public class MyPlantsManager : MonoBehaviour
             return;
         }
 
-        wateringPlant = plant;
         waitingForMarker = true;
+        OpenARPlant(plant);
+    }
+
+    private void OpenARPlant(PlantData plant)
+    {
+        wateringPlant = plant;
         stats.Root.SetActive(false);
         plantsPage.SetActive(false);
         wateringHUD.SetActive(true);
@@ -276,7 +359,24 @@ public class MyPlantsManager : MonoBehaviour
 
     private void UpdateWateringSummary()
     {
-        string status = waitingForMarker ? "Point your camera at " + wateringPlant.plantName : wateringPlant.plantName;
+        string status = fertiliserStatus ?? wateringPlant.plantName;
+        if (pendingFertiliser != null && fertiliserStatus == null)
+        {
+            if (!waitingForSoil)
+            {
+                status = "Drop " + pendingFertiliser + " on " + wateringPlant.plantName;
+            }
+            else
+            {
+                status = imageTracker.HasPlacedPlant(wateringPlant.plantID)
+                    ? "Tap a nearby floor or table to place the fertiliser"
+                    : "Scan " + wateringPlant.plantName + " first";
+            }
+        }
+        else if (pendingFertiliser == null && waitingForMarker)
+        {
+            status = "Point your camera at " + wateringPlant.plantName;
+        }
         wateringSummary.text = $"{status}\nGrowth: {(int)growth.growth}%   Water: {(int)growth.water}%";
     }
 
@@ -306,6 +406,15 @@ public class MyPlantsManager : MonoBehaviour
 
         waitingForMarker = false;
         wateringPlant = null;
+        fertiliserRequest++;
+        pendingFertiliser = null;
+        fertiliserStatus = null;
+        waitingForSoil = false;
+        if (soilPickup != null)
+        {
+            Destroy(soilPickup.gameObject);
+            soilPickup = null;
+        }
     }
 
     private void ShowProgress(PlantData plant, float percentage, int stage)

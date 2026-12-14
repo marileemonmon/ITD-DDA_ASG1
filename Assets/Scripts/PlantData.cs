@@ -6,6 +6,10 @@ public class PlantData : MonoBehaviour
     // Plant information
     public string plantID;
     public string plantName;
+    [SerializeField] private int placementVersion;
+    public int PlacementVersion => placementVersion;
+    [SerializeField] private bool alignMeshXAsUp;
+    public bool AlignMeshXAsUp => alignMeshXAsUp;
     public string description;
     public string careInstructions;
 

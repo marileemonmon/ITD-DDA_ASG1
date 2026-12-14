@@ -5334,10 +5334,9 @@ MonoBehaviour:
   m_ObjectSpawnTriggered:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 436358033}
-        m_TargetAssemblyTypeName: UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.ObjectSpawner,
-          Unity.XR.Interaction.Toolkit.Samples.StarterAssets
-        m_MethodName: SpawnObject
+      - m_Target: {fileID: 86790385}
+        m_TargetAssemblyTypeName: MyPlantsManager, Assembly-CSharp
+        m_MethodName: PlaceFertiliserOnSurface
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

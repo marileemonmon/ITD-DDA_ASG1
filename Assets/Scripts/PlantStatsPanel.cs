@@ -5,31 +5,147 @@ using UnityEngine.UI;
 
 internal class PlantStatsPanel
 {
+    private readonly struct Palette
+    {
+        public readonly Color background;
+        public readonly Color button;
+        public readonly Color growth;
+        public readonly Color water;
+
+        public Palette(uint background, uint button, uint growth, uint water)
+        {
+            this.background = RGB(background);
+            this.button = RGB(button);
+            this.growth = RGB(growth);
+            this.water = RGB(water);
+        }
+    }
+
+    private static readonly Palette FicusPalette = new Palette(0xFFF0DD, 0xEC9AAD, 0x8E66A5, 0xA480BF);
+
+    private static Sprite roundedSprite;
+    private static readonly Color Ink = RGB(0x302A27);
+    private static readonly Color MutedInk = RGB(0x62564D);
+
+    private readonly Image background;
+    private readonly Image stageBadge;
+    private readonly Image metricsCard;
+    private readonly Image fertiliserCard;
+    private readonly TMP_Text waterLabel;
+    private readonly TMP_Text retryLabel;
+    private readonly Image growthFill;
+    private readonly Image waterFill;
+    private readonly Button backButton;
+    private readonly Button fertiliserChoiceButton;
+    private readonly Button fertiliserApplyButton;
+    private readonly TMP_Text fertiliserChoiceLabel;
+    private readonly TMP_Text currentFertiliserLabel;
+
     public GameObject Root { get; }
 
-    public PlantStatsPanel(Transform canvas, PlantGrowthManager growth, Action close)
+    public PlantStatsPanel(Transform canvas, PlantGrowthManager growth, Action close, Action changeFertiliser, Action applyFertiliser)
     {
         Root = CreateRect("Plant Stats", canvas, Vector2.zero, Vector2.one).gameObject;
-        Root.AddComponent<Image>().color = new Color32(29, 46, 37, 255);
+        background = Root.AddComponent<Image>();
+        Texture2D frame = Resources.Load<Texture2D>("PlantStatsFloralFrame");
+        if (frame != null)
+        {
+            RectTransform frameRect = CreateRect("Floral Border", Root.transform, Vector2.zero, Vector2.one);
+            RawImage artwork = frameRect.gameObject.AddComponent<RawImage>();
+            artwork.texture = frame;
+            artwork.raycastTarget = false;
+        }
         Root.SetActive(false);
 
-        growth.plantNameText = AddText("Plant Name", Root.transform, 0.81f, 0.92f, 32);
-        growth.stageText = AddText("Stage", Root.transform, 0.74f, 0.81f, 21);
-        growth.growthText = AddText("Growth", Root.transform, 0.64f, 0.72f, 22);
-        growth.growthBar = AddBar("Growth Bar", Root.transform, 0.61f, new Color32(138, 210, 125, 255));
-        growth.waterText = AddText("Water", Root.transform, 0.52f, 0.60f, 22);
-        growth.waterBar = AddBar("Water Bar", Root.transform, 0.49f, new Color32(112, 190, 234, 255));
-        growth.timerText = AddText("Timer", Root.transform, 0.38f, 0.46f, 20);
-        growth.feedbackText = AddText("Feedback", Root.transform, 0.28f, 0.38f, 19);
+        growth.plantNameText = AddText("Plant Name", Root.transform, 0.792f, 0.892f, 38);
+        growth.plantNameText.fontStyle = FontStyles.Bold;
+        growth.plantNameText.color = Ink;
 
-        growth.waterButton = AddButton("Water", Root.transform,
-            new Vector2(0.24f, 0.16f), new Vector2(0.76f, 0.25f), growth.WaterPlant);
+        stageBadge = AddSurface("Stage Badge", Root.transform, new Vector2(0.26f, 0.735f), new Vector2(0.74f, 0.782f));
+        growth.stageText = AddText("Stage", stageBadge.transform, 0.06f, 0.94f, 17);
+        growth.stageText.fontStyle = FontStyles.Bold;
+        growth.stageText.color = Ink;
+
+        metricsCard = AddSurface("Plant Progress", Root.transform, new Vector2(0.075f, 0.455f), new Vector2(0.925f, 0.71f));
+        growth.growthText = AddStatText("Growth", metricsCard.transform, 0.73f, 0.96f, 23, Ink);
+        growthFill = growth.growthBar = AddBar("Growth Bar", metricsCard.transform, 0.64f, FicusPalette.growth);
+        growth.waterText = AddStatText("Water", metricsCard.transform, 0.36f, 0.58f, 23, Ink);
+        waterFill = growth.waterBar = AddBar("Water Bar", metricsCard.transform, 0.27f, FicusPalette.water);
+        growth.timerText = AddStatText("Timer", metricsCard.transform, 0.055f, 0.22f, 17, MutedInk);
+
+        fertiliserCard = AddSurface("Fertiliser Card", Root.transform, new Vector2(0.075f, 0.295f), new Vector2(0.925f, 0.435f));
+        currentFertiliserLabel = AddStatText("Current Fertiliser", fertiliserCard.transform, 0.59f, 0.94f, 19, Ink);
+        fertiliserChoiceButton = AddStatsButton("Fertiliser", fertiliserCard.transform,
+            new Vector2(0.07f, 0.12f), new Vector2(0.55f, 0.55f), changeFertiliser, out fertiliserChoiceLabel);
+        fertiliserChoiceLabel.alignment = TextAlignmentOptions.MidlineLeft;
+        fertiliserApplyButton = AddStatsButton("Apply in AR", fertiliserCard.transform,
+            new Vector2(0.58f, 0.12f), new Vector2(0.93f, 0.55f), applyFertiliser, out _);
+
+        growth.feedbackText = AddText("Feedback", Root.transform, 0.235f, 0.283f, 16);
+        growth.feedbackText.color = MutedInk;
+        growth.waterButton = AddStatsButton("Water Plant", Root.transform,
+            new Vector2(0.075f, 0.159f), new Vector2(0.925f, 0.223f), growth.WaterPlant, out waterLabel);
         growth.waterButton.interactable = false;
-        growth.retryLoadButton = AddButton("Retry Loading", Root.transform,
-            new Vector2(0.24f, 0.16f), new Vector2(0.76f, 0.25f), () => growth.LoadPlant(growth.selectedPlant));
+        growth.retryLoadButton = AddStatsButton("Retry Loading", Root.transform,
+            new Vector2(0.075f, 0.159f), new Vector2(0.925f, 0.223f), () => growth.LoadPlant(growth.selectedPlant), out retryLabel);
         growth.retryLoadButton.gameObject.SetActive(false);
-        AddButton("Back to My Plants", Root.transform,
-            new Vector2(0.24f, 0.05f), new Vector2(0.76f, 0.13f), close);
+        backButton = AddStatsButton("Back to My Plants", Root.transform,
+            new Vector2(0.22f, 0.091f), new Vector2(0.78f, 0.143f), close, out _);
+
+        ApplyPalette(FicusPalette, growth);
+    }
+
+    public void SetFertiliser(string current, string choice, bool ready)
+    {
+        currentFertiliserLabel.text = "Fertiliser: " + (string.IsNullOrEmpty(current) ? "None" : current);
+        fertiliserChoiceLabel.text = choice + "  ›";
+        fertiliserChoiceButton.interactable = ready;
+        fertiliserApplyButton.interactable = ready && current != choice;
+    }
+
+    public void ApplyPlantTheme(PlantData plant, PlantGrowthManager growth)
+    {
+        Palette palette = plant.plantID switch
+        {
+            "aloe_vera" => new Palette(0xEFF5E3, 0xB3CE9B, 0x66834C, 0x539082),
+            "daisy" => new Palette(0xFFF6DB, 0xF3CA77, 0xA97528, 0x628C9D),
+            "echeveria" => new Palette(0xE8F4EF, 0xA5CFBE, 0x527F6C, 0x538A9C),
+            "purple_angelonia" => new Palette(0xF3EAF8, 0xD8B6E9, 0x8154A1, 0x746BAA),
+            "Stringy Stonecrop" => new Palette(0xF3F4DD, 0xD2D891, 0x738543, 0x598B7C),
+            _ => FicusPalette
+        };
+
+        ApplyPalette(palette, growth);
+    }
+
+    private void ApplyPalette(Palette palette, PlantGrowthManager growth)
+    {
+        background.color = palette.background;
+        stageBadge.color = Color.Lerp(palette.button, Color.white, 0.52f);
+        metricsCard.color = Color.Lerp(palette.background, Color.white, 0.73f);
+        fertiliserCard.color = Color.Lerp(palette.background, Color.white, 0.62f);
+        ApplyBarColor(growthFill, palette.growth);
+        ApplyBarColor(waterFill, palette.water);
+
+        Color primary = Color.Lerp(palette.growth, RGB(0x272A25), 0.52f);
+        growth.waterButton.targetGraphic.color = primary;
+        growth.retryLoadButton.targetGraphic.color = primary;
+        waterLabel.color = Color.white;
+        retryLabel.color = Color.white;
+        backButton.targetGraphic.color = Color.Lerp(palette.background, Color.white, 0.7f);
+        fertiliserChoiceButton.targetGraphic.color = Color.Lerp(palette.button, Color.white, 0.68f);
+        fertiliserApplyButton.targetGraphic.color = palette.button;
+    }
+
+    private static void ApplyBarColor(Image fill, Color color)
+    {
+        fill.color = color;
+        fill.transform.parent.GetComponent<Image>().color = Color.Lerp(color, Color.white, 0.77f);
+    }
+
+    private static Color32 RGB(uint hex)
+    {
+        return new Color32((byte)(hex >> 16), (byte)(hex >> 8), (byte)hex, 255);
     }
 
     public static GameObject AddWateringHUD(Transform scanner, Action water, Action recenter, Action back, out TMP_Text summary)
@@ -91,13 +207,70 @@ internal class PlantStatsPanel
         return label;
     }
 
+    private static TMP_Text AddStatText(string title, Transform parent, float bottom, float top, int size, Color color)
+    {
+        TMP_Text label = AddText(title, parent, bottom, top, size);
+        label.alignment = TextAlignmentOptions.MidlineLeft;
+        label.color = color;
+        return label;
+    }
+
+    private static Button AddStatsButton(string title, Transform parent, Vector2 min, Vector2 max, Action click, out TMP_Text label)
+    {
+        Button button = AddButton(title, parent, min, max, click);
+        SetRounded((Image)button.targetGraphic);
+
+        label = button.GetComponentInChildren<TMP_Text>(true);
+        label.color = Ink;
+        label.fontStyle = FontStyles.Bold;
+        label.fontSizeMax = 19;
+        label.margin = new Vector4(9, 0, 9, 0);
+        return button;
+    }
+
+    private static Image AddSurface(string title, Transform parent, Vector2 min, Vector2 max)
+    {
+        Image surface = CreateRect(title, parent, min, max).gameObject.AddComponent<Image>();
+        SetRounded(surface);
+        surface.raycastTarget = false;
+        return surface;
+    }
+
+    private static void SetRounded(Image image)
+    {
+        if (roundedSprite == null)
+        {
+            const int size = 32;
+            const int radius = 13;
+            Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.name = "Plant Stats Rounded Shape";
+            texture.wrapMode = TextureWrapMode.Clamp;
+            Color32[] pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Max(0, Mathf.Abs(x + 0.5f - size * 0.5f) - (size * 0.5f - radius));
+                    float dy = Mathf.Max(0, Mathf.Abs(y + 0.5f - size * 0.5f) - (size * 0.5f - radius));
+                    byte alpha = (byte)(255 * Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(dx * dx + dy * dy)));
+                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            roundedSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
+                100, 0, SpriteMeshType.FullRect, Vector4.one * radius);
+        }
+
+        image.sprite = roundedSprite;
+        image.type = Image.Type.Sliced;
+    }
+
     private static Image AddBar(string title, Transform parent, float bottom, Color color)
     {
-        RectTransform track = CreateRect(title, parent,
-            new Vector2(0.12f, bottom), new Vector2(0.88f, bottom + 0.025f));
-        track.gameObject.AddComponent<Image>().color = new Color32(68, 85, 76, 255);
-        RectTransform fill = CreateRect("Fill", track, Vector2.zero, Vector2.one);
-        Image image = fill.gameObject.AddComponent<Image>();
+        Image track = AddSurface(title, parent, new Vector2(0.08f, bottom), new Vector2(0.92f, bottom + 0.066f));
+        Image image = AddSurface("Fill", track.transform, Vector2.zero, Vector2.one);
         image.color = color;
         image.raycastTarget = false;
         SetBar(image, 0);
@@ -106,7 +279,9 @@ internal class PlantStatsPanel
 
     public static void SetBar(Image bar, float fraction)
     {
-        bar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1);
+        float value = Mathf.Clamp01(fraction);
+        bar.enabled = value > 0;
+        bar.rectTransform.anchorMax = new Vector2(value, 1);
     }
 
     private static RectTransform CreateRect(string title, Transform parent, Vector2 min, Vector2 max)

@@ -36,6 +36,11 @@ public class PlantGrowthManager : MonoBehaviour
     [NonSerialized] public Image waterBar;
     public event Action<PlantData, float, int> ProgressChanged;
     public event Action<PlantData> Watered;
+    public event Action FertiliserChanged;
+
+    public string Fertiliser { get; private set; }
+    public bool CanApplyFertiliser => plantLoaded && !savingFertiliser;
+    private bool savingFertiliser;
 
     // Plant statistics
     public float growth = 0f;
@@ -63,6 +68,7 @@ public class PlantGrowthManager : MonoBehaviour
         public float water;
         public int currentStage;
         public float stageTimer;
+        public string fertiliser;
     }
 
     // IPL07: Singleton setup
@@ -210,6 +216,7 @@ public class PlantGrowthManager : MonoBehaviour
                     water = savedPlant.water;
                     currentStage = savedPlant.currentStage;
                     stageTimer = savedPlant.stageTimer;
+                    Fertiliser = savedPlant.fertiliser;
                 }
             }
 
@@ -243,6 +250,7 @@ public class PlantGrowthManager : MonoBehaviour
             CalculateGrowth();
 
             plantLoaded = true;
+            FertiliserChanged?.Invoke();
             UpdateUI();
 
             if (currentStage == 2)
@@ -423,6 +431,45 @@ public class PlantGrowthManager : MonoBehaviour
         UpdateUI();
         SavePlantProgress();
         Watered?.Invoke(selectedPlant);
+    }
+
+    public void ApplyFertiliser(PlantData plant, string fertiliser, Action<bool> completed)
+    {
+        if (!CanApplyFertiliser || selectedPlant != plant || !IsCorrectUser() ||
+            plantReference == null || string.IsNullOrEmpty(fertiliser))
+        {
+            completed(false);
+            return;
+        }
+
+        int requestedVersion = loadVersion;
+        savingFertiliser = true;
+        FertiliserChanged?.Invoke();
+
+        // Write only this field so an in-flight growth save cannot overwrite it.
+        plantReference.Child("fertiliser").SetValueAsync(fertiliser).ContinueWithOnMainThread(task =>
+        {
+            if (this == null || requestedVersion != loadVersion || !IsCorrectUser())
+            {
+                completed(false);
+                return;
+            }
+
+            savingFertiliser = false;
+            bool saved = !task.IsFaulted && !task.IsCanceled;
+            if (saved)
+            {
+                Fertiliser = fertiliser;
+                ShowFeedback(fertiliser + " applied!");
+            }
+            else if (task.Exception != null)
+            {
+                Debug.LogException(task.Exception.GetBaseException());
+            }
+
+            FertiliserChanged?.Invoke();
+            completed(saved);
+        });
     }
 
     // CHECK GROWTH STAGES
@@ -718,6 +765,9 @@ public class PlantGrowthManager : MonoBehaviour
         loadVersion++;
         isLoading = false;
         plantLoaded = false;
+        savingFertiliser = false;
+        Fertiliser = null;
+        FertiliserChanged?.Invoke();
         SetLoadRetryVisible(false);
 
         if (spawnedPlant != null)

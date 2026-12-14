@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 8779000463249602679}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.021, y: 0.126, z: 0.683}
-  m_LocalScale: {x: 168, y: 168, z: 168}
+  m_LocalPosition: {x: 0, y: 0.05, z: -0.1}
+  m_LocalScale: {x: 68, y: 68, z: 68}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -107,7 +107,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlantData
   plantID: Stringy Stonecrop
-  plantName: stringy_stonecrop
+  plantName: Stringy Stonecrop
+  placementVersion: 1
+  alignMeshXAsUp: 1
   description: Stringy Stonecrop is a fast-growing succulent with small, fleshy green
     leaves and trailing stems. Its cascading growth makes it a lovely choice for
     hanging baskets and decorative pots.

@@ -282,6 +282,7 @@ public class PlantGrowthManager : MonoBehaviour
         FirebaseUser user = FirebaseAuth.DefaultInstance.CurrentUser;
         if (user == null)
         {
+            showStage(0);
             return;
         }
 
@@ -295,16 +296,18 @@ public class PlantGrowthManager : MonoBehaviour
         GetPlantReference(accountID, plantID).Child("currentStage").GetValueAsync()
             .ContinueWithOnMainThread(task =>
         {
-            if (this == null || task.IsFaulted || task.IsCanceled ||
-                FirebaseAuth.DefaultInstance.CurrentUser?.UserId != accountID)
+            if (this == null || FirebaseAuth.DefaultInstance.CurrentUser?.UserId != accountID)
             {
                 return;
             }
 
-            if (int.TryParse(task.Result.Value?.ToString(), out int stage))
+            int stage = 0;
+            if (!task.IsFaulted && !task.IsCanceled)
             {
-                showStage(Mathf.Clamp(stage, 0, 2));
+                int.TryParse(task.Result.Value?.ToString(), out stage);
             }
+
+            showStage(Mathf.Clamp(stage, 0, 2));
         });
     }
 

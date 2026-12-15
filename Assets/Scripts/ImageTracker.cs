@@ -30,19 +30,7 @@ public class ImageTracker : MonoBehaviour
         public Bounds defaultColliderBounds;
     }
 
-    [Serializable]
-    private class SavedPlantTransform
-    {
-        public Vector3 position;
-        public Vector3 rotation;
-    }
-
     private readonly Dictionary<string, PlantPlacement> plants = new Dictionary<string, PlantPlacement>();
-    private const float MaxPlaneSnapDistance = 0.12f;
-    private readonly List<ARRaycastHit> surfaceHits = new List<ARRaycastHit>();
-    private ARRaycastManager raycastManager;
-    private ARPlaneManager planeManager;
-
     private PlantWaterEffect waterEffect;
     private PlantGrowthManager growthManager;
     private GameObject fertiliserPrefab;
@@ -71,8 +59,6 @@ public class ImageTracker : MonoBehaviour
             }
         }
 
-        raycastManager = trackedImageManager.GetComponent<ARRaycastManager>();
-        planeManager = trackedImageManager.GetComponent<ARPlaneManager>();
         foreach (XRRayInteractor ray in trackedImageManager.GetComponentsInChildren<XRRayInteractor>(true))
         {
             // A tap on an AR screen button should not also select a plant behind it.
@@ -151,7 +137,7 @@ public class ImageTracker : MonoBehaviour
         plant.instance = Instantiate(plant.prefab, root.transform, false);
         plant.instance.name = plant.prefab.name;
 
-        bool restoredPlacement = LoadPlantTransform(plant);
+        ApplyPrefabTransform(plant);
         plant.grab = ConfigureGrab(plant.instance, usePlaneTransformer: false);
         plant.grab.useDynamicAttach = true;
         plant.grab.matchAttachRotation = false;
@@ -178,9 +164,6 @@ public class ImageTracker : MonoBehaviour
                 {
                     ShowStageModel(plant, plant.requestedStage);
                 }
-
-                SnapToNearbyPlane(plant);
-                SavePlantTransform(plant);
             }
         });
 
@@ -191,10 +174,10 @@ public class ImageTracker : MonoBehaviour
         }
 
         plant.defaultRenderers = Array.FindAll(plant.instance.GetComponentsInChildren<Renderer>(true), renderer => renderer.enabled);
-        StartCoroutine(ShowInitialStage(plant, restoredPlacement));
+        StartCoroutine(ShowInitialStage(plant));
     }
 
-    private IEnumerator ShowInitialStage(PlantPlacement plant, bool restoredPlacement)
+    private IEnumerator ShowInitialStage(PlantPlacement plant)
     {
         if (growthManager != null)
         {
@@ -219,11 +202,7 @@ public class ImageTracker : MonoBehaviour
         }
 
         ShowStageModel(plant, Mathf.Max(plant.requestedStage, 0));
-        if (!restoredPlacement)
-        {
-            CenterPlantOnMarker(plant);
-        }
-        SnapToNearbyPlane(plant);
+        CenterPlantOnMarker(plant);
         plant.placementRoot.gameObject.SetActive(true);
     }
 
@@ -345,47 +324,6 @@ public class ImageTracker : MonoBehaviour
         grabBounds = GetLocalRendererBounds(visual);
         visual.SetActive(true);
         return visual;
-    }
-
-    private void SnapToNearbyPlane(PlantPlacement plant)
-    {
-        if (raycastManager == null || planeManager == null ||
-            !raycastManager.isActiveAndEnabled || !planeManager.isActiveAndEnabled)
-        {
-            return;
-        }
-
-        Renderer[] renderers = VisiblePlantRenderers(plant);
-        if (renderers == null || renderers.Length == 0)
-        {
-            return;
-        }
-
-        Bounds bounds = GetRendererBounds(renderers, Matrix4x4.identity);
-        Vector3 baseCenter = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-        Ray down = new Ray(baseCenter + Vector3.up * (MaxPlaneSnapDistance + 0.01f), Vector3.down);
-        if (!raycastManager.Raycast(down, surfaceHits, TrackableType.PlaneWithinPolygon))
-        {
-            return;
-        }
-
-        float bestOffset = float.PositiveInfinity;
-        foreach (ARRaycastHit hit in surfaceHits)
-        {
-            ARPlane plane = planeManager.GetPlane(hit.trackableId);
-            float offset = hit.pose.position.y - baseCenter.y;
-            if (plane != null && plane.alignment == PlaneAlignment.HorizontalUp &&
-                Mathf.Abs(offset) <= MaxPlaneSnapDistance && Mathf.Abs(offset) < Mathf.Abs(bestOffset))
-            {
-                bestOffset = offset;
-            }
-        }
-
-        if (!float.IsInfinity(bestOffset))
-        {
-            // Adjust height only. A plane hit must never pull the plant sideways.
-            plant.instance.transform.position += Vector3.up * bestOffset;
-        }
     }
 
     internal static XRGrabInteractable ConfigureGrab(GameObject instance, bool usePlaneTransformer = true)
@@ -546,8 +484,6 @@ public class ImageTracker : MonoBehaviour
         }
 
         CenterPlantOnMarker(plant);
-        SnapToNearbyPlane(plant);
-        SavePlantTransform(plant);
         return true;
     }
 
@@ -597,49 +533,6 @@ public class ImageTracker : MonoBehaviour
         return null;
     }
 
-    private static string PlacementKey(PlantPlacement plant)
-    {
-        // A prefab with a corrected default pose can opt out of older saved placements.
-        string key = "Plant_" + plant.prefab.name.Trim() + "_upright";
-        int version = plant.data != null ? plant.data.PlacementVersion : 0;
-        return version > 0 ? key + "_v" + version : key;
-    }
-
-    private static void SavePlantTransform(PlantPlacement plant)
-    {
-        Transform pose = plant.instance.transform;
-        SavedPlantTransform data = new SavedPlantTransform
-        {
-            position = pose.localPosition,
-            rotation = pose.localEulerAngles
-        };
-
-        PlayerPrefs.SetString(PlacementKey(plant), JsonUtility.ToJson(data));
-        PlayerPrefs.Save();
-    }
-
-    private static bool LoadPlantTransform(PlantPlacement plant)
-    {
-        string json = PlayerPrefs.GetString(PlacementKey(plant), "");
-        if (string.IsNullOrEmpty(json))
-        {
-            ApplyPrefabTransform(plant);
-            return false;
-        }
-
-        SavedPlantTransform data = JsonUtility.FromJson<SavedPlantTransform>(json);
-        Vector3 savedOffset = data.position - plant.prefab.transform.localPosition;
-        if (plant.placementRoot.TransformVector(savedOffset).sqrMagnitude > 0.09f)
-        {
-            ApplyPrefabTransform(plant);
-            return false;
-        }
-
-        plant.instance.transform.SetLocalPositionAndRotation(data.position, Quaternion.Euler(data.rotation));
-        plant.instance.transform.localScale = plant.prefab.transform.localScale;
-        return true;
-    }
-
     private static void ApplyPrefabTransform(PlantPlacement plant)
     {
         Transform original = plant.prefab.transform;
@@ -654,17 +547,6 @@ public class ImageTracker : MonoBehaviour
 
         plant.instance.transform.SetLocalPositionAndRotation(original.localPosition, rotation);
         plant.instance.transform.localScale = original.localScale;
-    }
-
-    private void OnApplicationQuit()
-    {
-        foreach (PlantPlacement plant in plants.Values)
-        {
-            if (plant.instance != null)
-            {
-                SavePlantTransform(plant);
-            }
-        }
     }
 
     private void OnDestroy()

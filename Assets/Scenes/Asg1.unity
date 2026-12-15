@@ -1095,7 +1095,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &45835832
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1871,10 +1871,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf24f0e6fef0088408d16f59646b1f7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrderSystem
-  plants: []
-  orderText: {fileID: 0}
+  plants:
+  - {fileID: 1100152258}
+  - {fileID: 1927297192}
+  - {fileID: 1017501073}
+  - {fileID: 1804856189}
+  - {fileID: 871856523}
+  - {fileID: 1040019950}
+  orderBoxes:
+  - {fileID: 1244863953}
+  - {fileID: 205284936}
+  - {fileID: 1895374882}
+  - {fileID: 45835831}
+  orderNumbers:
+  - {fileID: 1205879133}
+  - {fileID: 680982176}
+  - {fileID: 669269813}
+  - {fileID: 948431627}
+  plantNames:
+  - {fileID: 300532807}
+  - {fileID: 862554894}
+  - {fileID: 67305193}
+  - {fileID: 866244749}
+  detailsTexts:
+  - {fileID: 314226117}
+  - {fileID: 1994560683}
+  - {fileID: 90376908}
+  - {fileID: 1897482279}
   emptyOrders: {fileID: 0}
-  orderDetails: {fileID: 0}
 --- !u!114 &86790385
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3235,7 +3259,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &205284937
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4679,7 +4703,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &293175972
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7182,7 +7206,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &532100802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10299,17 +10323,29 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: 
-        m_Mode: 1
+      - m_Target: {fileID: 293175971}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
-          m_BoolArgument: 0
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 86790384}
+        m_TargetAssemblyTypeName: OrderSystem, Assembly-CSharp
+        m_MethodName: LoadOrders
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
         m_CallState: 2
 --- !u!114 &741771062
 MonoBehaviour:
@@ -19328,7 +19364,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1244863954
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23389,7 +23425,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1556301022
 RectTransform:
   m_ObjectHideFlags: 0
@@ -26772,7 +26808,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1895374883
 RectTransform:
   m_ObjectHideFlags: 0

@@ -35317,7 +35317,7 @@ IL2CPP_MANAGED_FORCE_INLINE IL2CPP_METHOD_ATTR int32_t InitializationException_g
 		return L_0;
 	}
 }
-// Method Definition Index: 85959
+// Method Definition Index: 85953
 IL2CPP_MANAGED_FORCE_INLINE IL2CPP_METHOD_ATTR FirebaseHandler_t11BC96204B8CDE75558E6BBDB2ED05FA2979B586* FirebaseHandler_get_DefaultInstance_mA9CB9A4A902158BA4278F33DACD3BCDFFBAC1DFC_inline (const RuntimeMethod* method) 
 {
 	static bool s_Il2CppMethodInitialized;

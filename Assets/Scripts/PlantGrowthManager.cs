@@ -37,6 +37,9 @@ public class PlantGrowthManager : MonoBehaviour
     public event Action<PlantData, float, int> ProgressChanged;
     public event Action<PlantData> Watered;
     public event Action FertiliserChanged;
+    public event Action<string> CareNoteChanged;
+    private DatabaseReference careNoteReference;
+    private EventHandler<ValueChangedEventArgs> careNoteListener;
 
     public string Fertiliser { get; private set; }
     public bool CanApplyFertiliser => plantLoaded && !savingFertiliser;
@@ -250,6 +253,7 @@ public class PlantGrowthManager : MonoBehaviour
             CalculateGrowth();
 
             plantLoaded = true;
+            WatchCareNote();
             FertiliserChanged?.Invoke();
             UpdateUI();
 
@@ -758,6 +762,35 @@ public class PlantGrowthManager : MonoBehaviour
 
     // REMOVE CURRENT PLANT
 
+    private void WatchCareNote()
+    {
+        int version = loadVersion;
+        careNoteReference = plantReference.Child("careNote");
+        careNoteListener = (_, args) =>
+        {
+            if (this != null && version == loadVersion && IsCorrectUser() && args.DatabaseError == null)
+            {
+                CareNoteChanged?.Invoke(args.Snapshot?.Value as string ?? "");
+            }
+        };
+        careNoteReference.ValueChanged += careNoteListener;
+    }
+
+    private void StopWatchingCareNote()
+    {
+        if (careNoteReference != null)
+        {
+            careNoteReference.ValueChanged -= careNoteListener;
+            careNoteReference = null;
+            careNoteListener = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        StopWatchingCareNote();
+    }
+
     public void ClearPlant()
     {
         SavePlantProgress();
@@ -778,6 +811,8 @@ public class PlantGrowthManager : MonoBehaviour
 
         spawnedPlant = null;
         selectedPlant = null;
+        StopWatchingCareNote();
+        CareNoteChanged?.Invoke("");
         plantReference = null;
         userID = null;
 

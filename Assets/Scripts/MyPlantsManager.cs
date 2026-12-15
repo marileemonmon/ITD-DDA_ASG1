@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Firebase.Auth;
+using Firebase.Database;
+using Firebase.Extensions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,8 +98,8 @@ public class MyPlantsManager : MonoBehaviour
         {
             wateringHUD = PlantStatsPanel.AddWateringHUD(arScanPage.transform, growth.WaterPlant, RecenterPlant, ReturnToStats, out wateringSummary);
         }
-        previousButton = PlantStatsPanel.AddPagerButton("Previous", pageRoot, -64f, () => ChangePage(-1));
-        nextButton = PlantStatsPanel.AddPagerButton("Next", pageRoot, 64f, () => ChangePage(1));
+        previousButton = PlantStatsPanel.AddPagerButton("Previous", pageRoot, -41f, () => ChangePage(-1));
+        nextButton = PlantStatsPanel.AddPagerButton("Next", pageRoot, 41f, () => ChangePage(1));
 
         auth = FirebaseAuth.DefaultInstance;
         auth.StateChanged += OnAuthChanged;
@@ -158,6 +160,7 @@ public class MyPlantsManager : MonoBehaviour
                         }
                     }
                 }
+                SyncPlantCollection(plants);
             }
         }
 
@@ -186,8 +189,34 @@ public class MyPlantsManager : MonoBehaviour
 
         PlayerPrefs.SetString(CollectionKey(), JsonUtility.ToJson(collection));
         PlayerPrefs.Save();
+        SyncPlantCollection(new[] { plant });
         page = (plants.Count - 1) / slots.Length;
         RefreshCards();
+    }
+
+    private void SyncPlantCollection(IEnumerable<PlantData> collection)
+    {
+        var updates = new Dictionary<string, object>();
+        foreach (PlantData plant in collection)
+        {
+            updates[plant.plantID + "/plantID"] = plant.plantID;
+            updates[plant.plantID + "/plantName"] = plant.plantName;
+        }
+
+        if (updates.Count == 0)
+        {
+            return;
+        }
+
+        // Update metadata only. Growth, water, fertiliser, and web notes share this record.
+        FirebaseDatabase.DefaultInstance.GetReference("users").Child(userID).Child("plants")
+            .UpdateChildrenAsync(updates).ContinueWithOnMainThread(task =>
+            {
+                if (task.IsFaulted && task.Exception != null)
+                {
+                    Debug.LogException(task.Exception.GetBaseException());
+                }
+            });
     }
 
     private bool ContainsPlant(string id)

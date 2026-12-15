@@ -1,10 +1,13 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 internal sealed class ARFertiliserPickup : MonoBehaviour
 {
-    private GameObject plant;
+    private const int FertiliserLayer = 1 << 2;
+    private GameObject socketObject;
     private Action onPlaced;
 
     public static ARFertiliserPickup Create(GameObject prefab, GameObject plant, Transform parent, Vector3 surfacePosition, Action onPlaced)
@@ -14,7 +17,6 @@ internal sealed class ARFertiliserPickup : MonoBehaviour
         root.transform.SetParent(parent, false);
 
         ARFertiliserPickup pickup = root.AddComponent<ARFertiliserPickup>();
-        pickup.plant = plant;
         pickup.onPlaced = onPlaced;
 
         Bounds target = GetPlantBounds(plant);
@@ -23,13 +25,10 @@ internal sealed class ARFertiliserPickup : MonoBehaviour
 
         pickup.AttachModel(prefab, size);
         XRGrabInteractable grab = ImageTracker.ConfigureGrab(root);
-        grab.selectExited.AddListener(args =>
-        {
-            if (!args.isCanceled)
-            {
-                pickup.TryPlace(size);
-            }
-        });
+        // Keep the existing grab layer for the ray; add the socket's dedicated layer.
+        grab.interactionLayers = grab.interactionLayers.value | FertiliserLayer;
+        pickup.CreateSocket(plant, size);
+        grab.firstSelectEntered.AddListener(_ => pickup.socketObject.SetActive(true));
 
         root.SetActive(true);
         return pickup;
@@ -67,26 +66,63 @@ internal sealed class ARFertiliserPickup : MonoBehaviour
         return bounds;
     }
 
-    private void TryPlace(float size)
+    private void CreateSocket(GameObject plant, float pickupSize)
     {
-        if (plant == null)
-        {
-            return;
-        }
+        socketObject = new GameObject("Fertiliser Socket");
+        socketObject.SetActive(false);
+        Transform socketTransform = socketObject.transform;
+        socketTransform.SetParent(plant.transform, false);
 
-        Bounds target = GetPlantBounds(plant);
-        target.Expand(size * 1.4f);
-        // Touch dragging can release on the floor just below the pot.
-        target.Encapsulate(target.min - Vector3.up * 0.15f);
-        if (!target.Contains(transform.position))
-        {
-            return;
-        }
+        Bounds bounds = ImageTracker.GetLocalRendererBounds(plant);
+        socketTransform.localPosition = bounds.center;
 
-        transform.position = target.center;
+        Vector3 scale = socketTransform.lossyScale;
+        Vector3 localUnitsPerMetre = new Vector3(
+            1f / Mathf.Max(Mathf.Abs(scale.x), 0.001f),
+            1f / Mathf.Max(Mathf.Abs(scale.y), 0.001f),
+            1f / Mathf.Max(Mathf.Abs(scale.z), 0.001f));
+
+        // Include floor-level releases directly below the pot.
+        BoxCollider trigger = socketObject.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.center = Vector3.down * (0.075f * localUnitsPerMetre.y);
+        trigger.size = bounds.size + Vector3.Scale(
+            new Vector3(pickupSize, pickupSize + 0.15f, pickupSize), localUnitsPerMetre);
+
+        Rigidbody body = socketObject.AddComponent<Rigidbody>();
+        body.useGravity = false;
+        body.isKinematic = true;
+
+        Transform attach = new GameObject("Fertiliser Attach").transform;
+        attach.SetParent(socketTransform, false);
+        XRSocketInteractor socket = socketObject.AddComponent<XRSocketInteractor>();
+        socket.attachTransform = attach;
+        socket.interactionLayers = FertiliserLayer;
+        socket.showInteractableHoverMeshes = true;
+        socket.selectEntered.AddListener(args =>
+        {
+            if (args.interactableObject.transform == transform)
+            {
+                StartCoroutine(ApplyAfterSnap());
+            }
+        });
+    }
+
+    private IEnumerator ApplyAfterSnap()
+    {
+        // Let the socket move the pickup to its attach point before consuming it.
+        yield return null;
         gameObject.SetActive(false);
         onPlaced();
         Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (socketObject != null)
+        {
+            Destroy(socketObject);
+        }
     }
 
 }

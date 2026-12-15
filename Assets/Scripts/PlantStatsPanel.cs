@@ -36,6 +36,8 @@ internal class PlantStatsPanel
     private readonly Image growthFill;
     private readonly Image waterFill;
     private readonly Button backButton;
+    private readonly Button careNoteButton;
+    private readonly TMP_Text careNoteLabel;
     private readonly Button fertiliserChoiceButton;
     private readonly Button fertiliserApplyButton;
     private readonly TMP_Text fertiliserChoiceLabel;
@@ -90,9 +92,38 @@ internal class PlantStatsPanel
             new Vector2(0.075f, 0.159f), new Vector2(0.925f, 0.223f), () => growth.LoadPlant(growth.selectedPlant), out retryLabel);
         growth.retryLoadButton.gameObject.SetActive(false);
         backButton = AddStatsButton("Back to My Plants", Root.transform,
-            new Vector2(0.22f, 0.091f), new Vector2(0.78f, 0.143f), close, out _);
+            new Vector2(0.075f, 0.091f), new Vector2(0.60f, 0.143f), close, out _);
+
+        RectTransform noteOverlay = CreateRect("Care Note", Root.transform, Vector2.zero, Vector2.one);
+        Image shade = noteOverlay.gameObject.AddComponent<Image>();
+        shade.color = new Color32(35, 36, 29, 175);
+        Image noteCard = AddSurface("Note Card", noteOverlay, new Vector2(0.09f, 0.32f), new Vector2(0.91f, 0.68f));
+        noteCard.color = RGB(0xFFF8EC);
+        TMP_Text noteHeading = AddText("Care Note Heading", noteCard.transform, 0.78f, 0.96f, 25);
+        noteHeading.text = "Care note";
+        noteHeading.color = Ink;
+        careNoteLabel = AddText("Care Note Text", noteCard.transform, 0.26f, 0.77f, 19);
+        careNoteLabel.richText = false;
+        careNoteLabel.color = Ink;
+        AddStatsButton("Close", noteCard.transform, new Vector2(0.21f, 0.06f), new Vector2(0.79f, 0.23f),
+            () => noteOverlay.gameObject.SetActive(false), out _).targetGraphic.color = RGB(0xDCE6D1);
+        noteOverlay.gameObject.SetActive(false);
+
+        careNoteButton = AddStatsButton("Care Note", Root.transform, new Vector2(0.62f, 0.091f), new Vector2(0.925f, 0.143f),
+            () =>
+            {
+                noteOverlay.SetAsLastSibling();
+                noteOverlay.gameObject.SetActive(true);
+            }, out _);
+        SetCareNote("");
+        growth.CareNoteChanged += SetCareNote;
 
         ApplyPalette(FicusPalette, growth);
+    }
+
+    private void SetCareNote(string note)
+    {
+        careNoteLabel.text = string.IsNullOrWhiteSpace(note) ? "Add a note in My garden on the Little Roots website." : note;
     }
 
     public void SetFertiliser(string current, string choice, bool ready)
@@ -133,6 +164,7 @@ internal class PlantStatsPanel
         waterLabel.color = Color.white;
         retryLabel.color = Color.white;
         backButton.targetGraphic.color = Color.Lerp(palette.background, Color.white, 0.7f);
+        careNoteButton.targetGraphic.color = backButton.targetGraphic.color;
         fertiliserChoiceButton.targetGraphic.color = Color.Lerp(palette.button, Color.white, 0.68f);
         fertiliserApplyButton.targetGraphic.color = palette.button;
     }
@@ -169,8 +201,8 @@ internal class PlantStatsPanel
         Vector2 center = new Vector2(0.5f, 0.5f);
         Button button = AddButton(title, parent, center, center, click);
         RectTransform rect = (RectTransform)button.transform;
-        rect.sizeDelta = new Vector2(112f, 34f);
-        rect.anchoredPosition = new Vector2(offsetX, 215f);
+        rect.sizeDelta = new Vector2(74f, 28f);
+        rect.anchoredPosition = new Vector2(offsetX, -260f);
         return button;
     }
 

@@ -105,14 +105,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantData
   plantID: ficus
   plantName: Ficus
+  placementVersion: 0
+  alignMeshXAsUp: 0
   description: Ficus is a decorative plant known for its lush green foliage and elegant
     branches. It adds a natural and refreshing touch to indoor living spaces.
   careInstructions: Place in bright, indirect sunlight. Water when the upper layer
     of soil becomes dry and avoid frequent changes in its environment.
   plantImage: {fileID: 4322071647398463452, guid: 5437b71dd5583ff4690dce2795e37f2b, type: 3}
-  seedlingPrefab: {fileID: 0}
-  growingPrefab: {fileID: 0}
-  maturePrefab: {fileID: 0}
+  seedlingPrefab: {fileID: 1287852366539876371, guid: c4803822a2731e544bc351a3f68bd12a, type: 3}
+  growingPrefab: {fileID: 8718376923446493157, guid: 82ef7935faeff6b48af965869aa1920b, type: 3}
+  maturePrefab: {fileID: 2048193493030239973}
   seedlingDuration: 30
   growingDuration: 60
   waterPerClick: 50

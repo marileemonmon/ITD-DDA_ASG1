@@ -351,15 +351,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantData
   plantID: purple_angelonia
   plantName: Purple Angelonia
+  placementVersion: 0
+  alignMeshXAsUp: 0
   description: Purple Angelonia, also known as Summer Snapdragon, produces beautiful
     purple flowers along upright stems. It thrives in warm climates and adds a cheerful
     splash of colour to gardens.
   careInstructions: Provide plenty of sunlight and water regularly. Use well-drained
     soil and avoid leaving the roots in standing water.
   plantImage: {fileID: -6943047721628014037, guid: 981e55bc9ea4195478ca6dc3365b1918, type: 3}
-  seedlingPrefab: {fileID: 0}
-  growingPrefab: {fileID: 0}
-  maturePrefab: {fileID: 0}
+  seedlingPrefab: {fileID: 4082285890928327032, guid: 4108efd67dace2741955b31b1109a801, type: 3}
+  growingPrefab: {fileID: 6975659336842818282, guid: 8b8f71a6a27b5ad40ade786b1702487e, type: 3}
+  maturePrefab: {fileID: 8378321558719468824}
   seedlingDuration: 20
   growingDuration: 40
   waterPerClick: 50

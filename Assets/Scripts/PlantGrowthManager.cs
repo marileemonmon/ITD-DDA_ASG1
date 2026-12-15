@@ -35,6 +35,7 @@ public class PlantGrowthManager : MonoBehaviour
     [NonSerialized] public Image growthBar;
     [NonSerialized] public Image waterBar;
     public event Action<PlantData, float, int> ProgressChanged;
+    public event Action<PlantData, int> StageChanged;
     public event Action<PlantData> Watered;
     public event Action FertiliserChanged;
     public event Action<string> CareNoteChanged;
@@ -169,11 +170,7 @@ public class PlantGrowthManager : MonoBehaviour
         ShowFeedback("Loading your plant...");
 
         // DDA: Realtime Database reference
-        plantReference = FirebaseDatabase.DefaultInstance
-            .GetReference("users")
-            .Child(userID)
-            .Child("plants")
-            .Child(selectedPlant.plantID);
+        plantReference = GetPlantReference(userID, selectedPlant.plantID);
 
         int requestedVersion = loadVersion;
 
@@ -253,6 +250,7 @@ public class PlantGrowthManager : MonoBehaviour
             CalculateGrowth();
 
             plantLoaded = true;
+            StageChanged?.Invoke(selectedPlant, currentStage);
             WatchCareNote();
             FertiliserChanged?.Invoke();
             UpdateUI();
@@ -269,6 +267,43 @@ public class PlantGrowthManager : MonoBehaviour
             if (!snapshot.Exists)
             {
                 SavePlantProgress();
+            }
+        });
+    }
+
+    private static DatabaseReference GetPlantReference(string accountID, string plantID)
+    {
+        return FirebaseDatabase.DefaultInstance.GetReference("users")
+            .Child(accountID).Child("plants").Child(plantID);
+    }
+
+    internal void ReadSavedStage(string plantID, Action<int> showStage)
+    {
+        FirebaseUser user = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (user == null)
+        {
+            return;
+        }
+
+        string accountID = user.UserId;
+        if (plantLoaded && selectedPlant.plantID == plantID && userID == accountID)
+        {
+            showStage(currentStage);
+            return;
+        }
+
+        GetPlantReference(accountID, plantID).Child("currentStage").GetValueAsync()
+            .ContinueWithOnMainThread(task =>
+        {
+            if (this == null || task.IsFaulted || task.IsCanceled ||
+                FirebaseAuth.DefaultInstance.CurrentUser?.UserId != accountID)
+            {
+                return;
+            }
+
+            if (int.TryParse(task.Result.Value?.ToString(), out int stage))
+            {
+                showStage(Mathf.Clamp(stage, 0, 2));
             }
         });
     }
@@ -351,6 +386,7 @@ public class PlantGrowthManager : MonoBehaviour
             // Change model when the stage changes
             if (currentStage != previousStage)
             {
+                StageChanged?.Invoke(selectedPlant, currentStage);
 
                 if (currentStage == 1)
                 {

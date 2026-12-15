@@ -48,15 +48,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantData
   plantID: daisy
   plantName: Daisy
+  placementVersion: 0
+  alignMeshXAsUp: 0
   description: White Daisy is a cheerful flowering plant recognised by its delicate
     white petals and bright yellow centres. Its simple and beautiful flowers bring
     a fresh, lively feeling to any garden.
   careInstructions: Provide sufficient sunlight and water when the soil begins to
     dry. Use well-drained soil and remove faded flowers where appropriate.
   plantImage: {fileID: -5070302880846030699, guid: 901182cc805239a4287499466295fbc9, type: 3}
-  seedlingPrefab: {fileID: 0}
-  growingPrefab: {fileID: 0}
-  maturePrefab: {fileID: 0}
+  seedlingPrefab: {fileID: 931390873560750221, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+  growingPrefab: {fileID: 2073769086457742806}
+  maturePrefab: {fileID: 4001141815344171997, guid: 793715bd7d07fd443bb01814a1e27b02, type: 3}
   seedlingDuration: 15
   growingDuration: 30
   waterPerClick: 50

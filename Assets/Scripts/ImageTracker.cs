@@ -19,6 +19,13 @@ public class ImageTracker : MonoBehaviour
         public GameObject instance;
         public Transform placementRoot;
         public ARTrackedImage marker;
+        public int shownStage = -1;
+        public int requestedStage = -1;
+        public GameObject stageVisual;
+        public XRGrabInteractable grab;
+        public Renderer[] defaultRenderers;
+        public BoxCollider grabCollider;
+        public Bounds defaultColliderBounds;
     }
 
     [Serializable]
@@ -30,6 +37,7 @@ public class ImageTracker : MonoBehaviour
 
     private readonly Dictionary<string, PlantPlacement> plants = new Dictionary<string, PlantPlacement>();
     private PlantWaterEffect waterEffect;
+    private PlantGrowthManager growthManager;
     private GameObject fertiliserPrefab;
 
     private void Start()
@@ -54,6 +62,12 @@ public class ImageTracker : MonoBehaviour
                     data = prefab.GetComponent<PlantData>()
                 });
             }
+        }
+
+        growthManager = PlantGrowthManager.instance;
+        if (growthManager != null)
+        {
+            growthManager.StageChanged += UpdatePlantStage;
         }
 
         trackedImageManager.trackablesChanged.AddListener(OnImagesChanged);
@@ -123,9 +137,153 @@ public class ImageTracker : MonoBehaviour
         plant.instance.name = plant.prefab.name;
 
         LoadPlantTransform(plant);
-        XRGrabInteractable grab = ConfigureGrab(plant.instance);
-        grab.selectExited.AddListener(_ => SavePlantTransform(plant));
+        plant.grab = ConfigureGrab(plant.instance);
+        plant.grab.selectExited.AddListener(_ =>
+        {
+            SavePlantTransform(plant);
+            if (plant.requestedStage >= 0)
+            {
+                ShowStageModel(plant, plant.requestedStage);
+            }
+        });
         root.SetActive(true);
+
+        if (plant.data == null)
+        {
+            return;
+        }
+
+        plant.defaultRenderers = Array.FindAll(plant.instance.GetComponentsInChildren<Renderer>(true), renderer => renderer.enabled);
+        plant.grabCollider = plant.instance.GetComponent<BoxCollider>();
+        if (plant.grabCollider != null)
+        {
+            plant.defaultColliderBounds = new Bounds(plant.grabCollider.center, plant.grabCollider.size);
+        }
+
+        ShowStageModel(plant, 0);
+        if (growthManager != null)
+        {
+            growthManager.ReadSavedStage(plant.data.plantID, stage =>
+            {
+                // A live stage event takes priority over an earlier database read.
+                if (this != null && plant.instance != null && plant.requestedStage < 0)
+                {
+                    plant.requestedStage = stage;
+                    ShowStageModel(plant, stage);
+                }
+            });
+        }
+    }
+
+    private void UpdatePlantStage(PlantData data, int stage)
+    {
+        PlantPlacement plant = FindPlacedPlant(data.plantID);
+        if (plant?.defaultRenderers == null)
+        {
+            return;
+        }
+
+        plant.requestedStage = stage;
+        ShowStageModel(plant, stage);
+    }
+
+    private static void ShowStageModel(PlantPlacement plant, int stage)
+    {
+        if (plant.shownStage == stage || plant.grab.isSelected)
+        {
+            return;
+        }
+
+        GameObject stagePrefab = stage switch
+        {
+            0 => plant.data.seedlingPrefab,
+            1 => plant.data.growingPrefab,
+            _ => plant.data.maturePrefab
+        };
+
+        if (plant.stageVisual != null)
+        {
+            plant.stageVisual.SetActive(false);
+            Destroy(plant.stageVisual);
+            plant.stageVisual = null;
+        }
+
+        Bounds grabBounds = plant.defaultColliderBounds;
+        stagePrefab = stagePrefab != null ? stagePrefab : plant.prefab;
+        if (stage != 1 || stagePrefab != plant.prefab)
+        {
+            plant.stageVisual = CreateStageVisual(plant, stagePrefab, stage, out grabBounds);
+        }
+
+        foreach (Renderer renderer in plant.defaultRenderers)
+        {
+            renderer.enabled = plant.stageVisual == null;
+        }
+
+        if (plant.grabCollider != null)
+        {
+            plant.grabCollider.center = grabBounds.center;
+            plant.grabCollider.size = Vector3.Max(grabBounds.size, Vector3.one * 0.001f);
+        }
+
+        plant.shownStage = stage;
+    }
+
+    private static GameObject CreateStageVisual(PlantPlacement plant, GameObject prefab, int stage, out Bounds grabBounds)
+    {
+        // The original plant keeps the collider, Rigidbody and XR Grab Interactable.
+        GameObject visual = new GameObject(prefab.name + " Visual");
+        visual.SetActive(false);
+        visual.transform.SetParent(plant.instance.transform, false);
+        GameObject model = Instantiate(prefab, visual.transform, false);
+        model.transform.localPosition = Vector3.zero;
+        if (prefab == plant.prefab)
+        {
+            // The parent already has the main prefab's tuned orientation and scale.
+            model.transform.localRotation = Quaternion.identity;
+            model.transform.localScale = Vector3.one;
+        }
+        else
+        {
+            model.transform.rotation = plant.placementRoot.rotation * prefab.transform.localRotation;
+        }
+
+        model.SetActive(true);
+
+        foreach (Behaviour behaviour in model.GetComponentsInChildren<Behaviour>(true))
+        {
+            behaviour.enabled = false;
+        }
+
+        foreach (Collider collider in model.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        foreach (Rigidbody body in model.GetComponentsInChildren<Rigidbody>(true))
+        {
+            body.isKinematic = true;
+            body.detectCollisions = false;
+        }
+
+        // Measure both models in the same upright frame, even if a mesh was imported sideways.
+        Matrix4x4 plantFrame = Matrix4x4.TRS(plant.instance.transform.position, plant.placementRoot.rotation, Vector3.one);
+        Matrix4x4 worldToPlantFrame = plantFrame.inverse;
+        Renderer[] stageRenderers = model.GetComponentsInChildren<Renderer>(true);
+        Bounds original = GetRendererBounds(plant.defaultRenderers, worldToPlantFrame);
+        Bounds bounds = GetRendererBounds(stageRenderers, worldToPlantFrame);
+        float sizeFactor = stage == 0 ? 0.65f : stage == 2 ? 1.35f : 1f;
+        float originalSize = Mathf.Max(original.size.x, original.size.y, original.size.z);
+        float modelSize = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        model.transform.localScale *= originalSize * sizeFactor / Mathf.Max(modelSize, 0.001f);
+
+        bounds = GetRendererBounds(stageRenderers, worldToPlantFrame);
+        Vector3 centerOffset = original.center - bounds.center;
+        centerOffset.y = original.min.y - bounds.min.y;
+        model.transform.position += plantFrame.MultiplyVector(centerOffset);
+        grabBounds = GetLocalRendererBounds(visual);
+        visual.SetActive(true);
+        return visual;
     }
 
     internal static XRGrabInteractable ConfigureGrab(GameObject instance)
@@ -173,13 +331,18 @@ public class ImageTracker : MonoBehaviour
 
     internal static Bounds GetLocalRendererBounds(GameObject instance)
     {
+        return GetRendererBounds(instance.GetComponentsInChildren<Renderer>(true), instance.transform.worldToLocalMatrix);
+    }
+
+    private static Bounds GetRendererBounds(Renderer[] renderers, Matrix4x4 worldToBounds)
+    {
         Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
         bool foundBounds = false;
 
-        foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>(true))
+        foreach (Renderer renderer in renderers)
         {
             Bounds localBounds = renderer.localBounds;
-            Matrix4x4 toPlant = instance.transform.worldToLocalMatrix * renderer.localToWorldMatrix;
+            Matrix4x4 toPlant = worldToBounds * renderer.localToWorldMatrix;
             for (int corner = 0; corner < 8; corner++)
             {
                 Vector3 point = new Vector3(
@@ -350,6 +513,11 @@ public class ImageTracker : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (growthManager != null)
+        {
+            growthManager.StageChanged -= UpdatePlantStage;
+        }
+
         if (trackedImageManager != null)
         {
             trackedImageManager.trackablesChanged.RemoveListener(OnImagesChanged);

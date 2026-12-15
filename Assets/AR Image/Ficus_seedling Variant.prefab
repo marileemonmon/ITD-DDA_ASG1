@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2104212333451571358
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -258.54242
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00000002111215
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 144.85985
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 551453168036299319, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 931390873560750221, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}
+      propertyPath: m_Name
+      value: Ficus_seedling Variant
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b7cc7cf70a5b30748a87f39a6806fd01, type: 3}

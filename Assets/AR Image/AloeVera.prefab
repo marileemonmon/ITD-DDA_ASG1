@@ -53,14 +53,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantData
   plantID: aloe_vera
   plantName: AloeVera
+  placementVersion: 0
+  alignMeshXAsUp: 0
   description: Aloe Vera is a succulent with thick, fleshy green leaves that store
     water. It is drought-tolerant and well known for the gel found inside its leaves.
   careInstructions: Place in a sunny location with well-drained soil. Allow the soil
     to dry completely between watering and avoid overwatering.
   plantImage: {fileID: 406130785727494307, guid: e117d0db987402545b76ec1c558ad4b5, type: 3}
-  seedlingPrefab: {fileID: 0}
-  growingPrefab: {fileID: 0}
-  maturePrefab: {fileID: 0}
+  seedlingPrefab: {fileID: 435772734167520122, guid: 927970a5baec39d43a12a9ce831e4066, type: 3}
+  growingPrefab: {fileID: 282527160223021047}
+  maturePrefab: {fileID: 251780662085778005, guid: 804bee914bd05f14f906099d04eb960c, type: 3}
   seedlingDuration: 40
   growingDuration: 80
   waterPerClick: 50
